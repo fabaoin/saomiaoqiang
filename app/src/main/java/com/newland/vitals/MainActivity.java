@@ -23,6 +23,7 @@ import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.ContextCompat;
 import androidx.core.content.FileProvider;
@@ -354,7 +355,7 @@ public class MainActivity extends AppCompatActivity {
 
         Button btnSearch = findViewById(R.id.btnSearch);
         Button btnExportCsv = findViewById(R.id.btnExportCsv);
-        Button btnSettings = findViewById(R.id.btnSettings);
+        Button btnDeleteRecord = findViewById(R.id.btnDeleteRecord);
 
         btnSaveNext.setOnClickListener(v -> saveAndNext());
         btnSearch.setOnClickListener(v -> {
@@ -362,9 +363,16 @@ public class MainActivity extends AppCompatActivity {
             hideKeyboard(etSearchKeyword);
         });
         btnExportCsv.setOnClickListener(v -> exportAndShareCsv());
-        btnSettings.setOnClickListener(v -> {
-            Intent intent = new Intent(MainActivity.this, SettingsActivity.class);
-            startActivity(intent);
+        btnDeleteRecord.setOnClickListener(v -> confirmDeleteCurrentRecord());
+        btnDeleteRecord.setOnKeyListener((v, keyCode, event) -> {
+            if (event.getAction() == KeyEvent.ACTION_DOWN
+                    && (keyCode == KeyEvent.KEYCODE_ENTER
+                    || keyCode == KeyEvent.KEYCODE_NUMPAD_ENTER
+                    || keyCode == KeyEvent.KEYCODE_DPAD_CENTER)) {
+                confirmDeleteCurrentRecord();
+                return true;
+            }
+            return false;
         });
     }
 
@@ -643,7 +651,93 @@ public class MainActivity extends AppCompatActivity {
             item.addView(tvPerson);
             item.addView(tvVitals);
             item.addView(tvTime);
+            item.setClickable(true);
+            item.setFocusable(true);
+            item.setOnClickListener(v -> loadRecordIntoForm(r));
             llSearchResults.addView(item);
+        }
+    }
+
+    private void loadRecordIntoForm(VitalRecord record) {
+        historyList = dbHelper.getAllRecords();
+        historyIndex = -1;
+        for (int i = 0; i < historyList.size(); i++) {
+            if (historyList.get(i).id == record.id) {
+                historyIndex = i;
+                break;
+            }
+        }
+        editingRecordId = record.id;
+        lastRawBarcode = nonEmpty(record.rawBarcode, "");
+        lastBarcodeType = nonEmpty(record.barcodeType, "");
+        lastBarcodeTypeName = nonEmpty(record.barcodeTypeName, "");
+
+        etSeqNo.setText(nonEmpty(record.seqNo, ""));
+        etName.setText(nonEmpty(record.name, ""));
+        etGender.setText(nonEmpty(record.gender, ""));
+        etAge.setText(nonEmpty(record.age, ""));
+        etSystolic.setText(nonEmpty(record.systolic, ""));
+        etDiastolic.setText(nonEmpty(record.diastolic, ""));
+        etHeartRate.setText(nonEmpty(record.heartRate, ""));
+
+        if (historyIndex >= 0) {
+            tvStatus.setText("历史 " + (historyIndex + 1) + "/" + historyList.size());
+        } else {
+            tvStatus.setText("已载入记录");
+        }
+        tvStatus.setTextColor(ContextCompat.getColor(this, R.color.colorPrimary));
+        scrollView.smoothScrollTo(0, 0);
+        focusViewAtEnd(etSystolic);
+    }
+
+    private void confirmDeleteCurrentRecord() {
+        if (editingRecordId <= 0) {
+            Toast.makeText(this, "当前没有可删除的已保存记录", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        String seqNo = getTrimmed(etSeqNo);
+        String name = getTrimmed(etName);
+        String targetInfo = "序号：" + nonEmpty(seqNo, "-") + "  姓名：" + nonEmpty(name, "-");
+
+        new AlertDialog.Builder(this)
+                .setTitle("确认删除")
+                .setMessage("确定要删除当前这条记录吗？\n" + targetInfo)
+                .setNegativeButton("取消", null)
+                .setPositiveButton("确定", (dialog, which) -> deleteCurrentRecord())
+                .show();
+    }
+
+    private void deleteCurrentRecord() {
+        long targetId = editingRecordId;
+        int deleted = dbHelper.deleteRecord(targetId);
+        if (deleted <= 0) {
+            Toast.makeText(this, "删除失败，记录可能已不存在", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        try {
+            CsvExporter.exportAllFromDb(this, dbHelper);
+        } catch (IOException ignored) {
+            // DB already updated; next export will regenerate CSV
+        }
+
+        historyIndex = -1;
+        editingRecordId = -1;
+        historyList = dbHelper.getAllRecords();
+
+        refreshRecordCount();
+        clearFormFieldsOnly();
+        hideKeyboard(getCurrentFocus());
+        scrollView.smoothScrollTo(0, 0);
+
+        tvStatus.setText("等待扫码");
+        tvStatus.setTextColor(ContextCompat.getColor(this, R.color.statusOk));
+        Toast.makeText(this, "已删除", Toast.LENGTH_SHORT).show();
+
+        // Refresh search results if a search keyword is currently visible
+        if (!getTrimmed(etSearchKeyword).isEmpty()) {
+            performSearch();
         }
     }
 

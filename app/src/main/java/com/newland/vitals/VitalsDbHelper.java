@@ -94,6 +94,12 @@ public class VitalsDbHelper extends SQLiteOpenHelper {
                 new String[]{String.valueOf(record.id)});
     }
 
+    public int deleteRecord(long id) {
+        SQLiteDatabase db = getWritableDatabase();
+        return db.delete(TABLE_RECORDS, COL_ID + " = ?",
+                new String[]{String.valueOf(id)});
+    }
+
     public int getRecordCount() {
         SQLiteDatabase db = getReadableDatabase();
         Cursor cursor = db.rawQuery("SELECT COUNT(*) FROM " + TABLE_RECORDS, null);

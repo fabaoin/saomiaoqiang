@@ -317,7 +317,7 @@
                     android:layout_marginTop="10dp"
                     android:gravity="center"
                     android:singleLine="true"
-                    android:text="按左右键切换上/下一条  |  下滑更多：历史搜索 / 导出 / 设置"
+                    android:text="按左右键切换上/下一条 | 下滑更多：历史搜索 / 导出 / 删除"
                     android:textColor="@color/textHint"
                     android:textSize="11sp" />
 
@@ -419,15 +419,18 @@
                         android:textSize="14sp" />
 
                     <Button
-                        android:id="@+id/btnSettings"
+                        android:id="@+id/btnDeleteRecord"
                         android:layout_width="0dp"
                         android:layout_height="40dp"
                         android:layout_marginStart="6dp"
                         android:layout_weight="1"
-                        android:background="@drawable/btn_secondary"
-                        android:text="@string/btn_settings"
-                        android:textColor="@color/colorPrimary"
-                        android:textSize="14sp" />
+                        android:background="@drawable/btn_danger_outline"
+                        android:focusable="true"
+                        android:focusableInTouchMode="false"
+                        android:text="@string/btn_delete_record"
+                        android:textColor="@color/statusDanger"
+                        android:textSize="14sp"
+                        android:textStyle="bold" />
                 </LinearLayout>
 
             </LinearLayout>

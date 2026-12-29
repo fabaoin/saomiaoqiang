@@ -15,6 +15,7 @@
     <string name="btn_save_next">保存</string>
     <string name="btn_export_csv">导出/分享 CSV</string>
     <string name="btn_settings">广播设置</string>
+    <string name="btn_delete_record">删除本条</string>
     <string name="btn_search">搜索</string>
     <string name="hint_search">输入序号或姓名搜索</string>
     <string name="btn_save_config">保存设置</string>
