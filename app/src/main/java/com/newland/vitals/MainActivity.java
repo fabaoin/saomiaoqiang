@@ -70,6 +70,20 @@ public class MainActivity extends AppCompatActivity {
     private String lastRawBarcode = "";
     private String lastBarcodeType = "";
     private String lastBarcodeTypeName = "";
+    private long lastScanTimeMs = 0L;
+    private long lastEnterJumpMs = 0L;
+    private final Runnable focusSystolicRunnable = new Runnable() {
+        @Override
+        public void run() {
+            if (etSystolic != null) {
+                etSystolic.requestFocus();
+                Editable editable = etSystolic.getText();
+                if (editable != null) {
+                    etSystolic.setSelection(editable.length());
+                }
+            }
+        }
+    };
 
     // History navigation state (-1 = new record mode)
     private List<VitalRecord> historyList = new ArrayList<>();
@@ -433,11 +447,7 @@ public class MainActivity extends AppCompatActivity {
             if (actionId == EditorInfo.IME_ACTION_NEXT
                     || actionId == EditorInfo.IME_ACTION_DONE
                     || isEnterKey(event)) {
-                if (to == btnSaveNext) {
-                    hideKeyboard(v);
-                }
-                to.requestFocus();
-                return true;
+                return performEnterJump(v, to);
             }
             return false;
         });
@@ -446,14 +456,28 @@ public class MainActivity extends AppCompatActivity {
             if (event.getAction() == KeyEvent.ACTION_DOWN
                     && (keyCode == KeyEvent.KEYCODE_ENTER
                     || keyCode == KeyEvent.KEYCODE_NUMPAD_ENTER)) {
-                if (to == btnSaveNext) {
-                    hideKeyboard(v);
-                }
-                to.requestFocus();
-                return true;
+                return performEnterJump(v, to);
             }
             return false;
         });
+    }
+
+    private boolean performEnterJump(View from, View to) {
+        long now = android.os.SystemClock.uptimeMillis();
+        // Guard 1: ignore trailing Enter/CR suffix sent right after a scanner broadcast
+        if (now - lastScanTimeMs < 200L) {
+            return true;
+        }
+        // Guard 2: prevent onKeyListener + onEditorActionListener double-jumping 2 fields
+        if (now - lastEnterJumpMs < 100L) {
+            return true;
+        }
+        lastEnterJumpMs = now;
+        if (to == btnSaveNext) {
+            hideKeyboard(from);
+        }
+        to.requestFocus();
+        return true;
     }
 
     private void attachVitalWatcher(EditText editText,
@@ -524,6 +548,7 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void handleScannedBarcode(String barcode, String typeVal, String typeNameVal) {
+        lastScanTimeMs = android.os.SystemClock.uptimeMillis();
         // New scan always enters new-record mode
         historyIndex = -1;
         editingRecordId = -1;
@@ -561,13 +586,8 @@ public class MainActivity extends AppCompatActivity {
         if (focused != null && focused != etSystolic) {
             focused.clearFocus();
         }
-        etSystolic.post(() -> {
-            etSystolic.requestFocus();
-            Editable editable = etSystolic.getText();
-            if (editable != null) {
-                etSystolic.setSelection(editable.length());
-            }
-        });
+        etSystolic.removeCallbacks(focusSystolicRunnable);
+        etSystolic.postDelayed(focusSystolicRunnable, 100L);
     }
 
     private void focusViewAtEnd(EditText editText) {
