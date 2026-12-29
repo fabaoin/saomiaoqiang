@@ -19,6 +19,7 @@ import android.view.inputmethod.InputMethodManager;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.LinearLayout;
+import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -29,11 +30,15 @@ import androidx.core.content.FileProvider;
 import java.io.File;
 import java.io.IOException;
 import java.text.SimpleDateFormat;
+import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 import java.util.Locale;
 
 public class MainActivity extends AppCompatActivity {
+
+    private ScrollView scrollView;
+    private LinearLayout firstScreenContainer;
 
     private TextView tvClock;
     private TextView tvStatus;
@@ -46,6 +51,7 @@ public class MainActivity extends AppCompatActivity {
     private EditText etSystolic;
     private EditText etDiastolic;
     private EditText etHeartRate;
+    private Button btnSaveNext;
 
     private EditText etSearchKeyword;
     private TextView tvSearchEmpty;
@@ -58,6 +64,11 @@ public class MainActivity extends AppCompatActivity {
     private String lastRawBarcode = "";
     private String lastBarcodeType = "";
     private String lastBarcodeTypeName = "";
+
+    // History navigation state (-1 = new record mode)
+    private List<VitalRecord> historyList = new ArrayList<>();
+    private int historyIndex = -1;
+    private long editingRecordId = -1;
 
     private final Handler clockHandler = new Handler(Looper.getMainLooper());
     private final SimpleDateFormat clockFormat = new SimpleDateFormat("HH:mm:ss", Locale.CHINA);
@@ -120,6 +131,15 @@ public class MainActivity extends AppCompatActivity {
         bindEvents();
         refreshRecordCount();
         tvClock.setText(clockFormat.format(new Date()));
+
+        // Stretch firstScreenContainer to fill the visible ScrollView height
+        // so the search/export/settings section stays completely below the fold.
+        scrollView.post(() -> {
+            int height = scrollView.getHeight();
+            if (height > 0 && firstScreenContainer != null) {
+                firstScreenContainer.setMinimumHeight(height);
+            }
+        });
     }
 
     @Override
@@ -137,7 +157,100 @@ public class MainActivity extends AppCompatActivity {
         super.onPause();
     }
 
+    @Override
+    public boolean dispatchKeyEvent(KeyEvent event) {
+        if (event.getAction() == KeyEvent.ACTION_DOWN) {
+            int keyCode = event.getKeyCode();
+
+            if (keyCode == KeyEvent.KEYCODE_DPAD_LEFT && shouldSwitchHistory(true)) {
+                navigateHistory(-1);
+                return true;
+            }
+            if (keyCode == KeyEvent.KEYCODE_DPAD_RIGHT && shouldSwitchHistory(false)) {
+                navigateHistory(1);
+                return true;
+            }
+        }
+        return super.dispatchKeyEvent(event);
+    }
+
+    private boolean shouldSwitchHistory(boolean isLeft) {
+        View focused = getCurrentFocus();
+        if (!(focused instanceof EditText)) {
+            return true;
+        }
+        // Do not intercept left/right when typing inside search box unless empty
+        EditText et = (EditText) focused;
+        Editable text = et.getText();
+        if (text == null || text.length() == 0) {
+            return true;
+        }
+        int start = et.getSelectionStart();
+        int end = et.getSelectionEnd();
+        if (isLeft) {
+            return start <= 0 && end <= 0;
+        } else {
+            return start >= text.length() && end >= text.length();
+        }
+    }
+
+    private void navigateHistory(int delta) {
+        historyList = dbHelper.getAllRecords();
+        if (historyList.isEmpty()) {
+            Toast.makeText(this, "暂无历史记录", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        if (historyIndex == -1) {
+            if (delta < 0) {
+                historyIndex = historyList.size() - 1;
+            } else {
+                // Already in new-record mode
+                return;
+            }
+        } else {
+            int nextIndex = historyIndex + delta;
+            if (nextIndex < 0) {
+                Toast.makeText(this, "已是最早一条记录", Toast.LENGTH_SHORT).show();
+                return;
+            }
+            if (nextIndex >= historyList.size()) {
+                // Stepping past the newest record returns to blank new-record mode
+                historyIndex = -1;
+                editingRecordId = -1;
+                clearFormFieldsOnly();
+                tvStatus.setText("等待扫码");
+                tvStatus.setTextColor(ContextCompat.getColor(this, R.color.statusOk));
+                return;
+            }
+            historyIndex = nextIndex;
+        }
+
+        VitalRecord record = historyList.get(historyIndex);
+        editingRecordId = record.id;
+        lastRawBarcode = nonEmpty(record.rawBarcode, "");
+        lastBarcodeType = nonEmpty(record.barcodeType, "");
+        lastBarcodeTypeName = nonEmpty(record.barcodeTypeName, "");
+
+        etSeqNo.setText(nonEmpty(record.seqNo, ""));
+        etName.setText(nonEmpty(record.name, ""));
+        etGender.setText(nonEmpty(record.gender, ""));
+        etAge.setText(nonEmpty(record.age, ""));
+        etSystolic.setText(nonEmpty(record.systolic, ""));
+        etDiastolic.setText(nonEmpty(record.diastolic, ""));
+        etHeartRate.setText(nonEmpty(record.heartRate, ""));
+
+        tvStatus.setText("历史 " + (historyIndex + 1) + "/" + historyList.size());
+        tvStatus.setTextColor(ContextCompat.getColor(this, R.color.colorPrimary));
+
+        // Focus systolic smoothly so user can review/edit quickly
+        focusViewAtEnd(etSystolic);
+    }
+
     private void initViews() {
+        scrollView = findViewById(R.id.scrollView);
+        firstScreenContainer = findViewById(R.id.firstScreenContainer);
+
         tvClock = findViewById(R.id.tvClock);
         tvStatus = findViewById(R.id.tvStatus);
         tvRecordCount = findViewById(R.id.tvRecordCount);
@@ -149,6 +262,7 @@ public class MainActivity extends AppCompatActivity {
         etSystolic = findViewById(R.id.etSystolic);
         etDiastolic = findViewById(R.id.etDiastolic);
         etHeartRate = findViewById(R.id.etHeartRate);
+        btnSaveNext = findViewById(R.id.btnSaveNext);
 
         etSearchKeyword = findViewById(R.id.etSearchKeyword);
         tvSearchEmpty = findViewById(R.id.tvSearchEmpty);
@@ -161,26 +275,18 @@ public class MainActivity extends AppCompatActivity {
         attachVitalWatcher(etDiastolic, 60, 89, 30, 180);
         attachVitalWatcher(etHeartRate, 50, 120, 30, 220);
 
-        // Vital field Enter navigation
-        etSystolic.setOnEditorActionListener((v, actionId, event) -> {
-            if (actionId == EditorInfo.IME_ACTION_NEXT || isEnterKey(event)) {
-                etDiastolic.requestFocus();
-                return true;
-            }
-            return false;
-        });
+        // Strict Enter flow: 收缩压 -> 舒张压 -> 心率 -> 保存按钮
+        bindEnterJump(etSystolic, etDiastolic);
+        bindEnterJump(etDiastolic, etHeartRate);
+        bindEnterJump(etHeartRate, btnSaveNext);
 
-        etDiastolic.setOnEditorActionListener((v, actionId, event) -> {
-            if (actionId == EditorInfo.IME_ACTION_NEXT || isEnterKey(event)) {
-                etHeartRate.requestFocus();
-                return true;
-            }
-            return false;
-        });
-
-        etHeartRate.setOnEditorActionListener((v, actionId, event) -> {
-            if (actionId == EditorInfo.IME_ACTION_DONE || isEnterKey(event)) {
-                hideKeyboard(v);
+        // Pressing Enter / DPAD Center while Save button is focused triggers save
+        btnSaveNext.setOnKeyListener((v, keyCode, event) -> {
+            if (event.getAction() == KeyEvent.ACTION_DOWN
+                    && (keyCode == KeyEvent.KEYCODE_ENTER
+                    || keyCode == KeyEvent.KEYCODE_NUMPAD_ENTER
+                    || keyCode == KeyEvent.KEYCODE_DPAD_CENTER)) {
+                saveAndNext();
                 return true;
             }
             return false;
@@ -198,7 +304,6 @@ public class MainActivity extends AppCompatActivity {
             return false;
         });
 
-        Button btnSaveNext = findViewById(R.id.btnSaveNext);
         Button btnSearch = findViewById(R.id.btnSearch);
         Button btnExportCsv = findViewById(R.id.btnExportCsv);
         Button btnSettings = findViewById(R.id.btnSettings);
@@ -212,6 +317,34 @@ public class MainActivity extends AppCompatActivity {
         btnSettings.setOnClickListener(v -> {
             Intent intent = new Intent(MainActivity.this, SettingsActivity.class);
             startActivity(intent);
+        });
+    }
+
+    private void bindEnterJump(EditText from, View to) {
+        from.setOnEditorActionListener((v, actionId, event) -> {
+            if (actionId == EditorInfo.IME_ACTION_NEXT
+                    || actionId == EditorInfo.IME_ACTION_DONE
+                    || isEnterKey(event)) {
+                if (to == btnSaveNext) {
+                    hideKeyboard(v);
+                }
+                to.requestFocus();
+                return true;
+            }
+            return false;
+        });
+
+        from.setOnKeyListener((v, keyCode, event) -> {
+            if (event.getAction() == KeyEvent.ACTION_DOWN
+                    && (keyCode == KeyEvent.KEYCODE_ENTER
+                    || keyCode == KeyEvent.KEYCODE_NUMPAD_ENTER)) {
+                if (to == btnSaveNext) {
+                    hideKeyboard(v);
+                }
+                to.requestFocus();
+                return true;
+            }
+            return false;
         });
     }
 
@@ -283,6 +416,10 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void handleScannedBarcode(String barcode, String typeVal, String typeNameVal) {
+        // New scan always enters new-record mode
+        historyIndex = -1;
+        editingRecordId = -1;
+
         lastRawBarcode = barcode;
         lastBarcodeType = typeVal == null ? "" : typeVal;
         lastBarcodeTypeName = typeNameVal == null ? "" : typeNameVal;
@@ -294,6 +431,11 @@ public class MainActivity extends AppCompatActivity {
         etGender.setText(result.gender);
         etAge.setText(result.age);
 
+        // Clear vitals when scanning a new person so stale values are never saved
+        etSystolic.setText("");
+        etDiastolic.setText("");
+        etHeartRate.setText("");
+
         if (result.matchedFourFields) {
             tvStatus.setText("已扫码");
             tvStatus.setTextColor(ContextCompat.getColor(this, R.color.statusOk));
@@ -302,8 +444,18 @@ public class MainActivity extends AppCompatActivity {
             tvStatus.setTextColor(ContextCompat.getColor(this, R.color.statusWarn));
         }
 
-        // Move focus straight to systolic blood pressure
-        etSystolic.requestFocus();
+        // Guarantee cursor lands on systolic blood pressure after scan
+        focusViewAtEnd(etSystolic);
+    }
+
+    private void focusViewAtEnd(EditText editText) {
+        editText.post(() -> {
+            editText.requestFocus();
+            Editable editable = editText.getText();
+            if (editable != null) {
+                editText.setSelection(editable.length());
+            }
+        });
     }
 
     private void saveAndNext() {
@@ -335,31 +487,48 @@ public class MainActivity extends AppCompatActivity {
                 now
         );
 
-        long rowId = dbHelper.insertRecord(record);
-        if (rowId <= 0) {
+        boolean isUpdate = editingRecordId > 0;
+        boolean dbOk;
+        if (isUpdate) {
+            record.id = editingRecordId;
+            dbOk = dbHelper.updateRecord(record) > 0;
+        } else {
+            dbOk = dbHelper.insertRecord(record) > 0;
+        }
+
+        if (!dbOk) {
             Toast.makeText(this, "写入本地数据库失败", Toast.LENGTH_SHORT).show();
             return;
         }
 
         boolean csvOk = true;
         try {
-            CsvExporter.appendRecord(this, record);
+            if (isUpdate) {
+                CsvExporter.exportAllFromDb(this, dbHelper);
+            } else {
+                CsvExporter.appendRecord(this, record);
+            }
         } catch (IOException e) {
             csvOk = false;
         }
 
+        historyIndex = -1;
+        editingRecordId = -1;
+        historyList = dbHelper.getAllRecords();
+
         refreshRecordCount();
-        clearForm();
+        clearFormFieldsOnly();
         hideKeyboard(getCurrentFocus());
+        scrollView.smoothScrollTo(0, 0);
 
         if (csvOk) {
             tvStatus.setText("已保存，等待扫码");
             tvStatus.setTextColor(ContextCompat.getColor(this, R.color.statusOk));
-            Toast.makeText(this, "保存成功", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, isUpdate ? "已更新记录" : "保存成功", Toast.LENGTH_SHORT).show();
         } else {
             tvStatus.setText("库已存，CSV异常");
             tvStatus.setTextColor(ContextCompat.getColor(this, R.color.statusWarn));
-            Toast.makeText(this, "数据库已保存，CSV 追加失败", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, "数据库已保存，CSV 写入失败", Toast.LENGTH_SHORT).show();
         }
     }
 
@@ -458,7 +627,7 @@ public class MainActivity extends AppCompatActivity {
         }
     }
 
-    private void clearForm() {
+    private void clearFormFieldsOnly() {
         etSeqNo.setText("");
         etName.setText("");
         etGender.setText("");

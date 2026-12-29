@@ -76,6 +76,24 @@ public class VitalsDbHelper extends SQLiteOpenHelper {
         return db.insert(TABLE_RECORDS, null, values);
     }
 
+    public int updateRecord(VitalRecord record) {
+        SQLiteDatabase db = getWritableDatabase();
+        ContentValues values = new ContentValues();
+        values.put(COL_SEQ_NO, nonNull(record.seqNo));
+        values.put(COL_NAME, nonNull(record.name));
+        values.put(COL_GENDER, nonNull(record.gender));
+        values.put(COL_AGE, nonNull(record.age));
+        values.put(COL_SYSTOLIC, nonNull(record.systolic));
+        values.put(COL_DIASTOLIC, nonNull(record.diastolic));
+        values.put(COL_HEART_RATE, nonNull(record.heartRate));
+        values.put(COL_RAW_BARCODE, nonNull(record.rawBarcode));
+        values.put(COL_BARCODE_TYPE, nonNull(record.barcodeType));
+        values.put(COL_BARCODE_TYPE_NAME, nonNull(record.barcodeTypeName));
+        values.put(COL_CREATED_AT, nonNull(record.createdAt));
+        return db.update(TABLE_RECORDS, values, COL_ID + " = ?",
+                new String[]{String.valueOf(record.id)});
+    }
+
     public int getRecordCount() {
         SQLiteDatabase db = getReadableDatabase();
         Cursor cursor = db.rawQuery("SELECT COUNT(*) FROM " + TABLE_RECORDS, null);
