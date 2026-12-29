@@ -41,7 +41,7 @@
             android:textSize="13sp" />
     </LinearLayout>
 
-    <ScrollView
+    <com.newland.vitals.NoKeyScrollView
         android:id="@+id/scrollView"
         android:layout_width="match_parent"
         android:layout_height="0dp"
@@ -125,7 +125,7 @@
                             style="@style/FormLabel"
                             android:text="@string/label_seq_no" />
 
-                        <EditText
+                        <com.newland.vitals.DpadAwareEditText
                             android:id="@+id/etSeqNo"
                             style="@style/FormInput"
                             android:hint="扫码带出或手填"
@@ -147,7 +147,7 @@
                             style="@style/FormLabel"
                             android:text="@string/label_name" />
 
-                        <EditText
+                        <com.newland.vitals.DpadAwareEditText
                             android:id="@+id/etName"
                             style="@style/FormInput"
                             android:hint="姓名"
@@ -169,7 +169,7 @@
                             style="@style/FormLabel"
                             android:text="@string/label_gender" />
 
-                        <EditText
+                        <com.newland.vitals.DpadAwareEditText
                             android:id="@+id/etGender"
                             style="@style/FormInput"
                             android:layout_marginEnd="10dp"
@@ -187,7 +187,7 @@
                             android:textSize="14sp"
                             android:textStyle="bold" />
 
-                        <EditText
+                        <com.newland.vitals.DpadAwareEditText
                             android:id="@+id/etAge"
                             style="@style/FormInput"
                             android:hint="岁"
@@ -216,7 +216,7 @@
                             style="@style/FormLabel"
                             android:text="@string/label_systolic" />
 
-                        <EditText
+                        <com.newland.vitals.DpadAwareEditText
                             android:id="@+id/etSystolic"
                             style="@style/FormInput"
                             android:hint="90~139"
@@ -246,7 +246,7 @@
                             style="@style/FormLabel"
                             android:text="@string/label_diastolic" />
 
-                        <EditText
+                        <com.newland.vitals.DpadAwareEditText
                             android:id="@+id/etDiastolic"
                             style="@style/FormInput"
                             android:hint="60~89"
@@ -275,7 +275,7 @@
                             style="@style/FormLabel"
                             android:text="@string/label_heart_rate" />
 
-                        <EditText
+                        <com.newland.vitals.DpadAwareEditText
                             android:id="@+id/etHeartRate"
                             style="@style/FormInput"
                             android:hint="50~120"
@@ -302,7 +302,7 @@
                     android:layout_marginTop="12dp"
                     android:background="@drawable/btn_primary"
                     android:focusable="true"
-                    android:focusableInTouchMode="false"
+                    android:focusableInTouchMode="true"
                     android:nextFocusUp="@+id/etHeartRate"
                     android:nextFocusDown="@+id/etSystolic"
                     android:text="@string/btn_save_next"
@@ -433,6 +433,6 @@
             </LinearLayout>
 
         </LinearLayout>
-    </ScrollView>
+    </com.newland.vitals.NoKeyScrollView>
 
 </LinearLayout>

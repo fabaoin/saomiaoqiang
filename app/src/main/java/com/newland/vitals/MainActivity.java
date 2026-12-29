@@ -44,14 +44,15 @@ public class MainActivity extends AppCompatActivity {
     private TextView tvStatus;
     private TextView tvRecordCount;
 
-    private EditText etSeqNo;
-    private EditText etName;
-    private EditText etGender;
-    private EditText etAge;
-    private EditText etSystolic;
-    private EditText etDiastolic;
-    private EditText etHeartRate;
+    private DpadAwareEditText etSeqNo;
+    private DpadAwareEditText etName;
+    private DpadAwareEditText etGender;
+    private DpadAwareEditText etAge;
+    private DpadAwareEditText etSystolic;
+    private DpadAwareEditText etDiastolic;
+    private DpadAwareEditText etHeartRate;
     private Button btnSaveNext;
+    private View[] focusOrder;
 
     private EditText etSearchKeyword;
     private TextView tvSearchEmpty;
@@ -159,9 +160,18 @@ public class MainActivity extends AppCompatActivity {
 
     @Override
     public boolean dispatchKeyEvent(KeyEvent event) {
-        if (event.getAction() == KeyEvent.ACTION_DOWN) {
-            int keyCode = event.getKeyCode();
+        int keyCode = event.getKeyCode();
 
+        // Physical UP/DOWN are dedicated to switching focus between form fields & Save button.
+        // Return true on BOTH ACTION_DOWN and ACTION_UP so ScrollView/EditText never steal them.
+        if (keyCode == KeyEvent.KEYCODE_DPAD_UP || keyCode == KeyEvent.KEYCODE_DPAD_DOWN) {
+            if (event.getAction() == KeyEvent.ACTION_DOWN) {
+                moveVerticalFocus(keyCode);
+            }
+            return true;
+        }
+
+        if (event.getAction() == KeyEvent.ACTION_DOWN) {
             if (keyCode == KeyEvent.KEYCODE_DPAD_LEFT && shouldSwitchHistory(true)) {
                 navigateHistory(-1);
                 return true;
@@ -172,6 +182,40 @@ public class MainActivity extends AppCompatActivity {
             }
         }
         return super.dispatchKeyEvent(event);
+    }
+
+    private void moveVerticalFocus(int keyCode) {
+        if (focusOrder == null || focusOrder.length == 0) {
+            return;
+        }
+        View current = getCurrentFocus();
+        int currentIndex = -1;
+        for (int i = 0; i < focusOrder.length; i++) {
+            if (focusOrder[i] == current) {
+                currentIndex = i;
+                break;
+            }
+        }
+
+        int targetIndex;
+        if (currentIndex == -1) {
+            // Default to systolic blood pressure when nothing in the list is focused
+            targetIndex = 4; // etSystolic
+        } else if (keyCode == KeyEvent.KEYCODE_DPAD_DOWN) {
+            targetIndex = Math.min(currentIndex + 1, focusOrder.length - 1);
+        } else {
+            targetIndex = Math.max(currentIndex - 1, 0);
+        }
+
+        View target = focusOrder[targetIndex];
+        if (target == btnSaveNext) {
+            hideKeyboard(current);
+            btnSaveNext.requestFocus();
+        } else if (target instanceof EditText) {
+            focusViewAtEnd((EditText) target);
+        } else {
+            target.requestFocus();
+        }
     }
 
     private boolean shouldSwitchHistory(boolean isLeft) {
@@ -267,6 +311,27 @@ public class MainActivity extends AppCompatActivity {
         etSearchKeyword = findViewById(R.id.etSearchKeyword);
         tvSearchEmpty = findViewById(R.id.tvSearchEmpty);
         llSearchResults = findViewById(R.id.llSearchResults);
+
+        focusOrder = new View[]{
+                etSeqNo,
+                etName,
+                etGender,
+                etAge,
+                etSystolic,
+                etDiastolic,
+                etHeartRate,
+                btnSaveNext
+        };
+
+        // Guard against Newland IME swallowing DPAD UP/DOWN before Activity sees them
+        DpadAwareEditText.OnDpadVerticalListener dpadListener = this::moveVerticalFocus;
+        etSeqNo.setOnDpadVerticalListener(dpadListener);
+        etName.setOnDpadVerticalListener(dpadListener);
+        etGender.setOnDpadVerticalListener(dpadListener);
+        etAge.setOnDpadVerticalListener(dpadListener);
+        etSystolic.setOnDpadVerticalListener(dpadListener);
+        etDiastolic.setOnDpadVerticalListener(dpadListener);
+        etHeartRate.setOnDpadVerticalListener(dpadListener);
     }
 
     private void bindEvents() {
