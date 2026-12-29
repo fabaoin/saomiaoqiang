@@ -5,6 +5,39 @@
     android:orientation="vertical"
     android:background="@color/bgPage">
 
+    <!-- Compact custom top bar: small title + real-time clock -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="36dp"
+        android:background="@color/colorPrimary"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingLeft="12dp"
+        android:paddingRight="12dp"
+        android:elevation="2dp">
+
+        <TextView
+            android:id="@+id/tvTitle"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:singleLine="true"
+            android:text="@string/app_name"
+            android:textColor="@color/textWhite"
+            android:textSize="14sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/tvClock"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:fontFamily="monospace"
+            android:singleLine="true"
+            android:text="--:--:--"
+            android:textColor="@color/textWhite"
+            android:textSize="13sp" />
+    </LinearLayout>
+
     <ScrollView
         android:id="@+id/scrollView"
         android:layout_width="match_parent"
@@ -16,95 +49,67 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:padding="12dp">
+            android:paddingLeft="10dp"
+            android:paddingTop="8dp"
+            android:paddingRight="10dp"
+            android:paddingBottom="16dp">
 
-            <!-- Status & record count header -->
+            <!-- Main first-screen card: Scan info (3 rows) + Vitals (3 rows) -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="horizontal"
-                android:gravity="center_vertical"
-                android:layout_marginBottom="8dp">
-
-                <TextView
-                    android:id="@+id/tvStatus"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:text="等待扫码..."
-                    android:textColor="@color/statusOk"
-                    android:textSize="14sp"
-                    android:textStyle="bold" />
-
-                <TextView
-                    android:id="@+id/tvRecordCount"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:background="@drawable/bg_debug_strip"
-                    android:paddingLeft="10dp"
-                    android:paddingTop="4dp"
-                    android:paddingRight="10dp"
-                    android:paddingBottom="4dp"
-                    android:text="已保存：0 条"
-                    android:textColor="@color/textPrimary"
-                    android:textSize="13sp"
-                    android:textStyle="bold" />
-            </LinearLayout>
-
-            <!-- Keyboard-wedge / Direct-fill fallback input -->
-            <EditText
-                android:id="@+id/etScanFallback"
-                android:layout_width="match_parent"
-                android:layout_height="44dp"
-                android:layout_marginBottom="8dp"
-                android:background="@drawable/bg_input_scan"
-                android:hint="@string/hint_scan_fallback"
-                android:imeOptions="actionDone"
-                android:inputType="text"
-                android:paddingLeft="12dp"
-                android:paddingRight="12dp"
-                android:singleLine="true"
-                android:textColor="@color/textPrimary"
-                android:textColorHint="@color/textSecondary"
-                android:textSize="14sp" />
-
-            <!-- Debug info bar for barcode symbology / extra -->
-            <TextView
-                android:id="@+id/tvDebugInfo"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginBottom="10dp"
-                android:background="@drawable/bg_debug_strip"
-                android:padding="8dp"
-                android:text="广播监听中：nlscan.action.SCANNER_RESULT\n码制：-- | 来源：--"
-                android:textColor="@color/textSecondary"
-                android:textSize="12sp"
-                android:lineSpacingExtra="2dp" />
-
-            <!-- Card 1: 4 scan-populated fields -->
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="vertical"
                 android:background="@drawable/bg_card"
-                android:padding="12dp"
-                android:layout_marginBottom="10dp">
+                android:orientation="vertical"
+                android:paddingLeft="10dp"
+                android:paddingTop="8dp"
+                android:paddingRight="10dp"
+                android:paddingBottom="10dp">
 
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="@string/label_scan_section"
-                    android:textColor="@color/colorPrimary"
-                    android:textSize="13sp"
-                    android:textStyle="bold"
-                    android:layout_marginBottom="10dp" />
-
+                <!-- Compact card header: label + status/count -->
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:orientation="horizontal"
+                    android:layout_marginBottom="6dp"
                     android:gravity="center_vertical"
-                    android:layout_marginBottom="8dp">
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/label_scan_section"
+                        android:textColor="@color/colorPrimary"
+                        android:textSize="13sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/tvStatus"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginLeft="8dp"
+                        android:layout_weight="1"
+                        android:ellipsize="end"
+                        android:singleLine="true"
+                        android:text="等待扫码"
+                        android:textColor="@color/statusOk"
+                        android:textSize="12sp" />
+
+                    <TextView
+                        android:id="@+id/tvRecordCount"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="已存 0 条"
+                        android:textColor="@color/textSecondary"
+                        android:textSize="12sp"
+                        android:textStyle="bold" />
+                </LinearLayout>
+
+                <!-- Row 1: 序号 -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="6dp"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
 
                     <TextView
                         style="@style/FormLabel"
@@ -113,18 +118,19 @@
                     <EditText
                         android:id="@+id/etSeqNo"
                         style="@style/FormInput"
-                        android:hint="扫码带出或手动输入"
+                        android:hint="扫码带出或手填"
                         android:imeOptions="actionNext"
                         android:inputType="text"
                         android:nextFocusDown="@+id/etName" />
                 </LinearLayout>
 
+                <!-- Row 2: 姓名 -->
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:orientation="horizontal"
+                    android:layout_marginBottom="6dp"
                     android:gravity="center_vertical"
-                    android:layout_marginBottom="8dp">
+                    android:orientation="horizontal">
 
                     <TextView
                         style="@style/FormLabel"
@@ -139,12 +145,13 @@
                         android:nextFocusDown="@+id/etGender" />
                 </LinearLayout>
 
+                <!-- Row 3: 性别 + 年龄 side-by-side -->
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:orientation="horizontal"
+                    android:layout_marginBottom="8dp"
                     android:gravity="center_vertical"
-                    android:layout_marginBottom="8dp">
+                    android:orientation="horizontal">
 
                     <TextView
                         style="@style/FormLabel"
@@ -153,55 +160,43 @@
                     <EditText
                         android:id="@+id/etGender"
                         style="@style/FormInput"
-                        android:hint="男 / 女"
+                        android:layout_marginEnd="10dp"
+                        android:hint="男/女"
                         android:imeOptions="actionNext"
                         android:inputType="text"
                         android:nextFocusDown="@+id/etAge" />
-                </LinearLayout>
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="horizontal"
-                    android:gravity="center_vertical">
 
                     <TextView
-                        style="@style/FormLabel"
-                        android:text="@string/label_age" />
+                        android:layout_width="40dp"
+                        android:layout_height="wrap_content"
+                        android:text="@string/label_age"
+                        android:textColor="@color/textPrimary"
+                        android:textSize="14sp"
+                        android:textStyle="bold" />
 
                     <EditText
                         android:id="@+id/etAge"
                         style="@style/FormInput"
-                        android:hint="年龄"
+                        android:hint="岁"
                         android:imeOptions="actionNext"
                         android:inputType="number"
                         android:nextFocusDown="@+id/etSystolic" />
                 </LinearLayout>
-            </LinearLayout>
 
-            <!-- Card 2: 3 manual vital fields -->
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:background="@drawable/bg_card"
-                android:padding="12dp">
+                <!-- Thin divider directly between scan info and vitals -->
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="1dp"
+                    android:layout_marginBottom="8dp"
+                    android:background="@color/dividerColor" />
 
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="@string/label_vitals_section"
-                    android:textColor="@color/colorAccent"
-                    android:textSize="13sp"
-                    android:textStyle="bold"
-                    android:layout_marginBottom="10dp" />
-
+                <!-- Row 4: 收缩压 -->
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:orientation="horizontal"
+                    android:layout_marginBottom="6dp"
                     android:gravity="center_vertical"
-                    android:layout_marginBottom="8dp">
+                    android:orientation="horizontal">
 
                     <TextView
                         style="@style/FormLabel"
@@ -210,26 +205,27 @@
                     <EditText
                         android:id="@+id/etSystolic"
                         style="@style/FormInput"
-                        android:hint="例如 120"
+                        android:hint="90~139"
                         android:imeOptions="actionNext"
                         android:inputType="number"
                         android:nextFocusDown="@+id/etDiastolic" />
 
                     <TextView
-                        android:layout_width="52dp"
+                        android:layout_width="46dp"
                         android:layout_height="wrap_content"
                         android:gravity="end"
                         android:text="@string/unit_mmhg"
                         android:textColor="@color/textSecondary"
-                        android:textSize="13sp" />
+                        android:textSize="12sp" />
                 </LinearLayout>
 
+                <!-- Row 5: 舒张压 -->
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:orientation="horizontal"
+                    android:layout_marginBottom="6dp"
                     android:gravity="center_vertical"
-                    android:layout_marginBottom="8dp">
+                    android:orientation="horizontal">
 
                     <TextView
                         style="@style/FormLabel"
@@ -238,25 +234,26 @@
                     <EditText
                         android:id="@+id/etDiastolic"
                         style="@style/FormInput"
-                        android:hint="例如 80"
+                        android:hint="60~89"
                         android:imeOptions="actionNext"
                         android:inputType="number"
                         android:nextFocusDown="@+id/etHeartRate" />
 
                     <TextView
-                        android:layout_width="52dp"
+                        android:layout_width="46dp"
                         android:layout_height="wrap_content"
                         android:gravity="end"
                         android:text="@string/unit_mmhg"
                         android:textColor="@color/textSecondary"
-                        android:textSize="13sp" />
+                        android:textSize="12sp" />
                 </LinearLayout>
 
+                <!-- Row 6: 心率 -->
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:orientation="horizontal"
-                    android:gravity="center_vertical">
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
 
                     <TextView
                         style="@style/FormLabel"
@@ -265,73 +262,141 @@
                     <EditText
                         android:id="@+id/etHeartRate"
                         style="@style/FormInput"
-                        android:hint="例如 72"
+                        android:hint="50~120"
                         android:imeOptions="actionDone"
                         android:inputType="number" />
 
                     <TextView
-                        android:layout_width="52dp"
+                        android:layout_width="46dp"
                         android:layout_height="wrap_content"
                         android:gravity="end"
                         android:text="@string/unit_bpm"
                         android:textColor="@color/textSecondary"
-                        android:textSize="13sp" />
+                        android:textSize="12sp" />
                 </LinearLayout>
+            </LinearLayout>
+
+            <!-- Primary Save button placed at bottom of first screen -->
+            <Button
+                android:id="@+id/btnSaveNext"
+                android:layout_width="match_parent"
+                android:layout_height="44dp"
+                android:layout_marginTop="10dp"
+                android:background="@drawable/btn_primary"
+                android:text="@string/btn_save_next"
+                android:textColor="@color/textWhite"
+                android:textSize="16sp"
+                android:textStyle="bold" />
+
+            <!-- Folded section hint -->
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="20dp"
+                android:layout_marginBottom="8dp"
+                android:gravity="center"
+                android:text="— 下滑更多：历史搜索 / 导出 / 设置 —"
+                android:textColor="@color/textHint"
+                android:textSize="12sp" />
+
+            <!-- History Search Card -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="10dp"
+                android:background="@drawable/bg_card"
+                android:orientation="vertical"
+                android:padding="10dp">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="8dp"
+                    android:text="历史记录搜索"
+                    android:textColor="@color/colorPrimary"
+                    android:textSize="13sp"
+                    android:textStyle="bold" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <EditText
+                        android:id="@+id/etSearchKeyword"
+                        android:layout_width="0dp"
+                        android:layout_height="38dp"
+                        android:layout_marginEnd="8dp"
+                        android:layout_weight="1"
+                        android:background="@drawable/bg_input"
+                        android:hint="@string/hint_search"
+                        android:imeOptions="actionSearch"
+                        android:inputType="text"
+                        android:paddingLeft="10dp"
+                        android:paddingRight="10dp"
+                        android:singleLine="true"
+                        android:textColor="@color/textPrimary"
+                        android:textColorHint="@color/textHint"
+                        android:textSize="14sp" />
+
+                    <Button
+                        android:id="@+id/btnSearch"
+                        android:layout_width="68dp"
+                        android:layout_height="38dp"
+                        android:background="@drawable/btn_primary"
+                        android:text="@string/btn_search"
+                        android:textColor="@color/textWhite"
+                        android:textSize="14sp" />
+                </LinearLayout>
+
+                <TextView
+                    android:id="@+id/tvSearchEmpty"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:text="输入序号或姓名后点击搜索"
+                    android:textColor="@color/textSecondary"
+                    android:textSize="12sp" />
+
+                <LinearLayout
+                    android:id="@+id/llSearchResults"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:orientation="vertical" />
+            </LinearLayout>
+
+            <!-- Secondary tools below the fold -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal">
+
+                <Button
+                    android:id="@+id/btnExportCsv"
+                    android:layout_width="0dp"
+                    android:layout_height="40dp"
+                    android:layout_marginEnd="6dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/btn_secondary"
+                    android:text="@string/btn_export_csv"
+                    android:textColor="@color/colorPrimary"
+                    android:textSize="14sp" />
+
+                <Button
+                    android:id="@+id/btnSettings"
+                    android:layout_width="0dp"
+                    android:layout_height="40dp"
+                    android:layout_marginStart="6dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/btn_secondary"
+                    android:text="@string/btn_settings"
+                    android:textColor="@color/colorPrimary"
+                    android:textSize="14sp" />
             </LinearLayout>
 
         </LinearLayout>
     </ScrollView>
-
-    <!-- Bottom fixed action bar -->
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:background="#FFFFFF"
-        android:paddingLeft="12dp"
-        android:paddingTop="8dp"
-        android:paddingRight="12dp"
-        android:paddingBottom="10dp"
-        android:elevation="4dp">
-
-        <Button
-            android:id="@+id/btnSaveNext"
-            android:layout_width="match_parent"
-            android:layout_height="46dp"
-            android:layout_marginBottom="8dp"
-            android:background="@drawable/btn_primary"
-            android:text="@string/btn_save_next"
-            android:textColor="@color/textWhite"
-            android:textSize="16sp"
-            android:textStyle="bold" />
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="horizontal">
-
-            <Button
-                android:id="@+id/btnExportCsv"
-                android:layout_width="0dp"
-                android:layout_height="40dp"
-                android:layout_weight="1"
-                android:layout_marginEnd="6dp"
-                android:background="@drawable/btn_secondary"
-                android:text="@string/btn_export_csv"
-                android:textColor="@color/colorPrimary"
-                android:textSize="14sp" />
-
-            <Button
-                android:id="@+id/btnSettings"
-                android:layout_width="0dp"
-                android:layout_height="40dp"
-                android:layout_weight="1"
-                android:layout_marginStart="6dp"
-                android:background="@drawable/btn_secondary"
-                android:text="@string/btn_settings"
-                android:textColor="@color/colorPrimary"
-                android:textSize="14sp" />
-        </LinearLayout>
-    </LinearLayout>
 
 </LinearLayout>

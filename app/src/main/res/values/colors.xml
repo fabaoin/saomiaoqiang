@@ -15,5 +15,7 @@
     <color name="textHint">#9CA3AF</color>
     <color name="textWhite">#FFFFFF</color>
     <color name="statusOk">#2E7D32</color>
-    <color name="statusWarn">#EF6C00</color>
+    <color name="statusWarn">#D84315</color>
+    <color name="statusDanger">#C62828</color>
+    <color name="dividerColor">#E5E7EB</color>
 </resources>

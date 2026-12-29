@@ -124,6 +124,46 @@ public class VitalsDbHelper extends SQLiteOpenHelper {
         return list;
     }
 
+    public List<VitalRecord> searchRecords(String keyword) {
+        List<VitalRecord> list = new ArrayList<>();
+        if (keyword == null || keyword.trim().isEmpty()) {
+            return list;
+        }
+        String pattern = "%" + keyword.trim() + "%";
+        SQLiteDatabase db = getReadableDatabase();
+        Cursor cursor = db.query(
+                TABLE_RECORDS,
+                null,
+                COL_SEQ_NO + " LIKE ? OR " + COL_NAME + " LIKE ?",
+                new String[]{pattern, pattern},
+                null,
+                null,
+                COL_ID + " DESC",
+                "50"
+        );
+        try {
+            while (cursor.moveToNext()) {
+                VitalRecord r = new VitalRecord();
+                r.id = cursor.getLong(cursor.getColumnIndexOrThrow(COL_ID));
+                r.seqNo = cursor.getString(cursor.getColumnIndexOrThrow(COL_SEQ_NO));
+                r.name = cursor.getString(cursor.getColumnIndexOrThrow(COL_NAME));
+                r.gender = cursor.getString(cursor.getColumnIndexOrThrow(COL_GENDER));
+                r.age = cursor.getString(cursor.getColumnIndexOrThrow(COL_AGE));
+                r.systolic = cursor.getString(cursor.getColumnIndexOrThrow(COL_SYSTOLIC));
+                r.diastolic = cursor.getString(cursor.getColumnIndexOrThrow(COL_DIASTOLIC));
+                r.heartRate = cursor.getString(cursor.getColumnIndexOrThrow(COL_HEART_RATE));
+                r.rawBarcode = cursor.getString(cursor.getColumnIndexOrThrow(COL_RAW_BARCODE));
+                r.barcodeType = cursor.getString(cursor.getColumnIndexOrThrow(COL_BARCODE_TYPE));
+                r.barcodeTypeName = cursor.getString(cursor.getColumnIndexOrThrow(COL_BARCODE_TYPE_NAME));
+                r.createdAt = cursor.getString(cursor.getColumnIndexOrThrow(COL_CREATED_AT));
+                list.add(r);
+            }
+        } finally {
+            cursor.close();
+        }
+        return list;
+    }
+
     private String nonNull(String s) {
         return s == null ? "" : s;
     }
