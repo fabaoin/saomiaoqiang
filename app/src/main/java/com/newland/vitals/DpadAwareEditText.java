@@ -7,16 +7,16 @@ import android.view.KeyEvent;
 import androidx.appcompat.widget.AppCompatEditText;
 
 /**
- * EditText that intercepts DPAD UP/DOWN before the IME can swallow them
- * and forwards them to the Activity's focus navigation handler.
+ * EditText that intercepts all physical DPAD keys (UP/DOWN/LEFT/RIGHT) before
+ * the IME can swallow them or move the cursor, forwarding them to the Activity.
  */
 public class DpadAwareEditText extends AppCompatEditText {
 
-    public interface OnDpadVerticalListener {
-        void onDpadVertical(int keyCode);
+    public interface OnDpadKeyListener {
+        void onDpadKey(int keyCode);
     }
 
-    private OnDpadVerticalListener dpadVerticalListener;
+    private OnDpadKeyListener dpadKeyListener;
 
     public DpadAwareEditText(Context context) {
         super(context);
@@ -30,16 +30,19 @@ public class DpadAwareEditText extends AppCompatEditText {
         super(context, attrs, defStyleAttr);
     }
 
-    public void setOnDpadVerticalListener(OnDpadVerticalListener listener) {
-        this.dpadVerticalListener = listener;
+    public void setOnDpadKeyListener(OnDpadKeyListener listener) {
+        this.dpadKeyListener = listener;
     }
 
     @Override
     public boolean onKeyPreIme(int keyCode, KeyEvent event) {
-        if (keyCode == KeyEvent.KEYCODE_DPAD_UP || keyCode == KeyEvent.KEYCODE_DPAD_DOWN) {
+        if (keyCode == KeyEvent.KEYCODE_DPAD_UP
+                || keyCode == KeyEvent.KEYCODE_DPAD_DOWN
+                || keyCode == KeyEvent.KEYCODE_DPAD_LEFT
+                || keyCode == KeyEvent.KEYCODE_DPAD_RIGHT) {
             if (event != null && event.getAction() == KeyEvent.ACTION_DOWN
-                    && dpadVerticalListener != null) {
-                dpadVerticalListener.onDpadVertical(keyCode);
+                    && dpadKeyListener != null) {
+                dpadKeyListener.onDpadKey(keyCode);
             }
             return true;
         }

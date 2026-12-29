@@ -162,26 +162,29 @@ public class MainActivity extends AppCompatActivity {
     public boolean dispatchKeyEvent(KeyEvent event) {
         int keyCode = event.getKeyCode();
 
-        // Physical UP/DOWN are dedicated to switching focus between form fields & Save button.
+        // Physical UP/DOWN switch focus; LEFT/RIGHT switch history records unconditionally.
         // Return true on BOTH ACTION_DOWN and ACTION_UP so ScrollView/EditText never steal them.
-        if (keyCode == KeyEvent.KEYCODE_DPAD_UP || keyCode == KeyEvent.KEYCODE_DPAD_DOWN) {
+        if (keyCode == KeyEvent.KEYCODE_DPAD_UP
+                || keyCode == KeyEvent.KEYCODE_DPAD_DOWN
+                || keyCode == KeyEvent.KEYCODE_DPAD_LEFT
+                || keyCode == KeyEvent.KEYCODE_DPAD_RIGHT) {
             if (event.getAction() == KeyEvent.ACTION_DOWN) {
-                moveVerticalFocus(keyCode);
+                handleDpadKey(keyCode);
             }
             return true;
         }
 
-        if (event.getAction() == KeyEvent.ACTION_DOWN) {
-            if (keyCode == KeyEvent.KEYCODE_DPAD_LEFT && shouldSwitchHistory(true)) {
-                navigateHistory(-1);
-                return true;
-            }
-            if (keyCode == KeyEvent.KEYCODE_DPAD_RIGHT && shouldSwitchHistory(false)) {
-                navigateHistory(1);
-                return true;
-            }
-        }
         return super.dispatchKeyEvent(event);
+    }
+
+    private void handleDpadKey(int keyCode) {
+        if (keyCode == KeyEvent.KEYCODE_DPAD_UP || keyCode == KeyEvent.KEYCODE_DPAD_DOWN) {
+            moveVerticalFocus(keyCode);
+        } else if (keyCode == KeyEvent.KEYCODE_DPAD_LEFT) {
+            navigateHistory(-1);
+        } else if (keyCode == KeyEvent.KEYCODE_DPAD_RIGHT) {
+            navigateHistory(1);
+        }
     }
 
     private void moveVerticalFocus(int keyCode) {
@@ -215,26 +218,6 @@ public class MainActivity extends AppCompatActivity {
             focusViewAtEnd((EditText) target);
         } else {
             target.requestFocus();
-        }
-    }
-
-    private boolean shouldSwitchHistory(boolean isLeft) {
-        View focused = getCurrentFocus();
-        if (!(focused instanceof EditText)) {
-            return true;
-        }
-        // Do not intercept left/right when typing inside search box unless empty
-        EditText et = (EditText) focused;
-        Editable text = et.getText();
-        if (text == null || text.length() == 0) {
-            return true;
-        }
-        int start = et.getSelectionStart();
-        int end = et.getSelectionEnd();
-        if (isLeft) {
-            return start <= 0 && end <= 0;
-        } else {
-            return start >= text.length() && end >= text.length();
         }
     }
 
@@ -323,15 +306,15 @@ public class MainActivity extends AppCompatActivity {
                 btnSaveNext
         };
 
-        // Guard against Newland IME swallowing DPAD UP/DOWN before Activity sees them
-        DpadAwareEditText.OnDpadVerticalListener dpadListener = this::moveVerticalFocus;
-        etSeqNo.setOnDpadVerticalListener(dpadListener);
-        etName.setOnDpadVerticalListener(dpadListener);
-        etGender.setOnDpadVerticalListener(dpadListener);
-        etAge.setOnDpadVerticalListener(dpadListener);
-        etSystolic.setOnDpadVerticalListener(dpadListener);
-        etDiastolic.setOnDpadVerticalListener(dpadListener);
-        etHeartRate.setOnDpadVerticalListener(dpadListener);
+        // Guard against Newland IME swallowing DPAD keys before Activity sees them
+        DpadAwareEditText.OnDpadKeyListener dpadListener = this::handleDpadKey;
+        etSeqNo.setOnDpadKeyListener(dpadListener);
+        etName.setOnDpadKeyListener(dpadListener);
+        etGender.setOnDpadKeyListener(dpadListener);
+        etAge.setOnDpadKeyListener(dpadListener);
+        etSystolic.setOnDpadKeyListener(dpadListener);
+        etDiastolic.setOnDpadKeyListener(dpadListener);
+        etHeartRate.setOnDpadKeyListener(dpadListener);
     }
 
     private void bindEvents() {
