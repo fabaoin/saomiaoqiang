@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">扫码体征录入</string>
+    <string name="title_settings">广播参数设置</string>
+    <string name="hint_scan_fallback">模拟键盘兜底：直接填充模式扫码或输入后按回车</string>
+    <string name="label_scan_section">扫码信息（可手动修改）</string>
+    <string name="label_vitals_section">体征录入（数字键盘，回车自动跳转）</string>
+    <string name="label_seq_no">序号</string>
+    <string name="label_name">姓名</string>
+    <string name="label_gender">性别</string>
+    <string name="label_age">年龄</string>
+    <string name="label_systolic">收缩压</string>
+    <string name="label_diastolic">舒张压</string>
+    <string name="label_heart_rate">心率</string>
+    <string name="unit_mmhg">mmHg</string>
+    <string name="unit_bpm">次/分</string>
+    <string name="btn_save_next">保存并下一条</string>
+    <string name="btn_export_csv">导出/分享 CSV</string>
+    <string name="btn_settings">广播设置</string>
+    <string name="btn_save_config">保存设置</string>
+    <string name="btn_reset_config">恢复默认</string>
+</resources>
