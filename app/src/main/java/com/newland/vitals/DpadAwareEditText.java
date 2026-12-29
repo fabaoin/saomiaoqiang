@@ -7,8 +7,8 @@ import android.view.KeyEvent;
 import androidx.appcompat.widget.AppCompatEditText;
 
 /**
- * EditText that intercepts all physical DPAD keys (UP/DOWN/LEFT/RIGHT) before
- * the IME can swallow them or move the cursor, forwarding them to the Activity.
+ * EditText that intercepts only physical DPAD keys (UP/DOWN/LEFT/RIGHT) before
+ * the IME can swallow them, while explicitly passing digit/backspace/other keys through.
  */
 public class DpadAwareEditText extends AppCompatEditText {
 
@@ -36,6 +36,11 @@ public class DpadAwareEditText extends AppCompatEditText {
 
     @Override
     public boolean onKeyPreIme(int keyCode, KeyEvent event) {
+        // Explicitly allow digits, numpad digits, and backspace to pass straight through
+        if (isDigitOrBackspace(keyCode)) {
+            return super.onKeyPreIme(keyCode, event);
+        }
+
         if (keyCode == KeyEvent.KEYCODE_DPAD_UP
                 || keyCode == KeyEvent.KEYCODE_DPAD_DOWN
                 || keyCode == KeyEvent.KEYCODE_DPAD_LEFT
@@ -47,5 +52,12 @@ public class DpadAwareEditText extends AppCompatEditText {
             return true;
         }
         return super.onKeyPreIme(keyCode, event);
+    }
+
+    static boolean isDigitOrBackspace(int keyCode) {
+        return (keyCode >= KeyEvent.KEYCODE_0 && keyCode <= KeyEvent.KEYCODE_9)
+                || (keyCode >= KeyEvent.KEYCODE_NUMPAD_0 && keyCode <= KeyEvent.KEYCODE_NUMPAD_9)
+                || keyCode == KeyEvent.KEYCODE_DEL
+                || keyCode == KeyEvent.KEYCODE_FORWARD_DEL;
     }
 }

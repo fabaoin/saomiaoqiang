@@ -163,6 +163,11 @@ public class MainActivity extends AppCompatActivity {
     public boolean dispatchKeyEvent(KeyEvent event) {
         int keyCode = event.getKeyCode();
 
+        // Always let physical digits, numpad digits, and backspace pass straight through
+        if (DpadAwareEditText.isDigitOrBackspace(keyCode)) {
+            return super.dispatchKeyEvent(event);
+        }
+
         // Physical UP/DOWN switch focus; LEFT/RIGHT switch history records unconditionally.
         // Return true on BOTH ACTION_DOWN and ACTION_UP so ScrollView/EditText never steal them.
         if (keyCode == KeyEvent.KEYCODE_DPAD_UP
