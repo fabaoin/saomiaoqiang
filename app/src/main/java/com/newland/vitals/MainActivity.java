@@ -506,7 +506,21 @@ public class MainActivity extends AppCompatActivity {
         }
 
         // Guarantee cursor lands on systolic blood pressure after scan
-        focusViewAtEnd(etSystolic);
+        focusSystolic();
+    }
+
+    private void focusSystolic() {
+        View focused = getCurrentFocus();
+        if (focused != null && focused != etSystolic) {
+            focused.clearFocus();
+        }
+        etSystolic.post(() -> {
+            etSystolic.requestFocus();
+            Editable editable = etSystolic.getText();
+            if (editable != null) {
+                etSystolic.setSelection(editable.length());
+            }
+        });
     }
 
     private void focusViewAtEnd(EditText editText) {
@@ -580,7 +594,8 @@ public class MainActivity extends AppCompatActivity {
         refreshRecordCount();
         clearFormFieldsOnly();
         hideKeyboard(getCurrentFocus());
-        scrollView.smoothScrollTo(0, 0);
+        scrollView.scrollTo(0, 0);
+        focusSystolic();
 
         if (csvOk) {
             tvStatus.setText("已保存，等待扫码");
@@ -734,7 +749,8 @@ public class MainActivity extends AppCompatActivity {
         refreshRecordCount();
         clearFormFieldsOnly();
         hideKeyboard(getCurrentFocus());
-        scrollView.smoothScrollTo(0, 0);
+        scrollView.scrollTo(0, 0);
+        focusSystolic();
 
         tvStatus.setText("等待扫码");
         tvStatus.setTextColor(ContextCompat.getColor(this, R.color.statusOk));
