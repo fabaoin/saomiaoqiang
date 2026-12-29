@@ -4,6 +4,7 @@ import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
+import android.graphics.Rect;
 import android.net.Uri;
 import android.os.Bundle;
 import android.os.Handler;
@@ -55,7 +56,10 @@ public class MainActivity extends AppCompatActivity {
     private Button btnSaveNext;
     private View[] focusOrder;
 
-    private EditText etSearchKeyword;
+    private DpadAwareEditText etSearchKeyword;
+    private Button btnSearch;
+    private Button btnExportCsv;
+    private Button btnDeleteRecord;
     private TextView tvSearchEmpty;
     private LinearLayout llSearchResults;
 
@@ -217,13 +221,31 @@ public class MainActivity extends AppCompatActivity {
         }
 
         View target = focusOrder[targetIndex];
-        if (target == btnSaveNext) {
+        if (target instanceof Button) {
             hideKeyboard(current);
-            btnSaveNext.requestFocus();
+            target.requestFocus();
         } else if (target instanceof EditText) {
             focusViewAtEnd((EditText) target);
         } else {
             target.requestFocus();
+        }
+
+        // Auto-scroll so the newly focused widget is always clearly visible
+        if (targetIndex <= 7) {
+            // First screen controls (etSeqNo .. btnSaveNext)
+            scrollView.smoothScrollTo(0, 0);
+        } else {
+            // Below-the-fold controls (etSearchKeyword .. btnDeleteRecord)
+            final View scrollTarget = target;
+            scrollTarget.post(() -> {
+                Rect rect = new Rect(
+                        0,
+                        -dpToPx(12),
+                        scrollTarget.getWidth(),
+                        scrollTarget.getHeight() + dpToPx(24)
+                );
+                scrollTarget.requestRectangleOnScreen(rect, false);
+            });
         }
     }
 
@@ -298,6 +320,9 @@ public class MainActivity extends AppCompatActivity {
         btnSaveNext = findViewById(R.id.btnSaveNext);
 
         etSearchKeyword = findViewById(R.id.etSearchKeyword);
+        btnSearch = findViewById(R.id.btnSearch);
+        btnExportCsv = findViewById(R.id.btnExportCsv);
+        btnDeleteRecord = findViewById(R.id.btnDeleteRecord);
         tvSearchEmpty = findViewById(R.id.tvSearchEmpty);
         llSearchResults = findViewById(R.id.llSearchResults);
 
@@ -309,7 +334,11 @@ public class MainActivity extends AppCompatActivity {
                 etSystolic,
                 etDiastolic,
                 etHeartRate,
-                btnSaveNext
+                btnSaveNext,
+                etSearchKeyword,
+                btnSearch,
+                btnExportCsv,
+                btnDeleteRecord
         };
 
         // Guard against Newland IME swallowing DPAD keys before Activity sees them
@@ -321,6 +350,7 @@ public class MainActivity extends AppCompatActivity {
         etSystolic.setOnDpadKeyListener(dpadListener);
         etDiastolic.setOnDpadKeyListener(dpadListener);
         etHeartRate.setOnDpadKeyListener(dpadListener);
+        etSearchKeyword.setOnDpadKeyListener(dpadListener);
     }
 
     private void bindEvents() {
@@ -358,16 +388,33 @@ public class MainActivity extends AppCompatActivity {
             return false;
         });
 
-        Button btnSearch = findViewById(R.id.btnSearch);
-        Button btnExportCsv = findViewById(R.id.btnExportCsv);
-        Button btnDeleteRecord = findViewById(R.id.btnDeleteRecord);
-
         btnSaveNext.setOnClickListener(v -> saveAndNext());
         btnSearch.setOnClickListener(v -> {
             performSearch();
             hideKeyboard(etSearchKeyword);
         });
+        btnSearch.setOnKeyListener((v, keyCode, event) -> {
+            if (event.getAction() == KeyEvent.ACTION_DOWN
+                    && (keyCode == KeyEvent.KEYCODE_ENTER
+                    || keyCode == KeyEvent.KEYCODE_NUMPAD_ENTER
+                    || keyCode == KeyEvent.KEYCODE_DPAD_CENTER)) {
+                performSearch();
+                hideKeyboard(etSearchKeyword);
+                return true;
+            }
+            return false;
+        });
         btnExportCsv.setOnClickListener(v -> exportAndShareCsv());
+        btnExportCsv.setOnKeyListener((v, keyCode, event) -> {
+            if (event.getAction() == KeyEvent.ACTION_DOWN
+                    && (keyCode == KeyEvent.KEYCODE_ENTER
+                    || keyCode == KeyEvent.KEYCODE_NUMPAD_ENTER
+                    || keyCode == KeyEvent.KEYCODE_DPAD_CENTER)) {
+                exportAndShareCsv();
+                return true;
+            }
+            return false;
+        });
         btnDeleteRecord.setOnClickListener(v -> confirmDeleteCurrentRecord());
         btnDeleteRecord.setOnKeyListener((v, keyCode, event) -> {
             if (event.getAction() == KeyEvent.ACTION_DOWN
@@ -720,12 +767,40 @@ public class MainActivity extends AppCompatActivity {
         String name = getTrimmed(etName);
         String targetInfo = "序号：" + nonEmpty(seqNo, "-") + "  姓名：" + nonEmpty(name, "-");
 
-        new AlertDialog.Builder(this)
+        AlertDialog dialog = new AlertDialog.Builder(this)
                 .setTitle("确认删除")
                 .setMessage("确定要删除当前这条记录吗？\n" + targetInfo)
                 .setNegativeButton("取消", null)
-                .setPositiveButton("确定", (dialog, which) -> deleteCurrentRecord())
+                .setPositiveButton("确定", (d, which) -> deleteCurrentRecord())
                 .show();
+
+        Button positiveBtn = dialog.getButton(AlertDialog.BUTTON_POSITIVE);
+        Button negativeBtn = dialog.getButton(AlertDialog.BUTTON_NEGATIVE);
+        int padH = dpToPx(16);
+        int padV = dpToPx(6);
+        int gap = dpToPx(8);
+
+        if (negativeBtn != null) {
+            negativeBtn.setBackgroundResource(R.drawable.btn_secondary);
+            negativeBtn.setTextColor(ContextCompat.getColor(this, R.color.colorPrimary));
+            negativeBtn.setPadding(padH, padV, padH, padV);
+            negativeBtn.setFocusable(true);
+            negativeBtn.setFocusableInTouchMode(true);
+            LinearLayout.LayoutParams negLp = (LinearLayout.LayoutParams) negativeBtn.getLayoutParams();
+            if (negLp != null) {
+                negLp.setMarginEnd(gap);
+                negativeBtn.setLayoutParams(negLp);
+            }
+        }
+
+        if (positiveBtn != null) {
+            positiveBtn.setBackgroundResource(R.drawable.btn_primary);
+            positiveBtn.setTextColor(ContextCompat.getColor(this, R.color.textWhite));
+            positiveBtn.setPadding(padH, padV, padH, padV);
+            positiveBtn.setFocusable(true);
+            positiveBtn.setFocusableInTouchMode(true);
+            positiveBtn.post(positiveBtn::requestFocus);
+        }
     }
 
     private void deleteCurrentRecord() {

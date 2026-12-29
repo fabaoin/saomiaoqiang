@@ -304,7 +304,7 @@
                     android:focusable="true"
                     android:focusableInTouchMode="true"
                     android:nextFocusUp="@+id/etHeartRate"
-                    android:nextFocusDown="@+id/etSystolic"
+                    android:nextFocusDown="@+id/etSearchKeyword"
                     android:text="@string/btn_save_next"
                     android:textColor="@color/textWhite"
                     android:textSize="17sp"
@@ -357,7 +357,7 @@
                         android:gravity="center_vertical"
                         android:orientation="horizontal">
 
-                        <EditText
+                        <com.newland.vitals.DpadAwareEditText
                             android:id="@+id/etSearchKeyword"
                             android:layout_width="0dp"
                             android:layout_height="38dp"
@@ -367,6 +367,8 @@
                             android:hint="@string/hint_search"
                             android:imeOptions="actionSearch"
                             android:inputType="text"
+                            android:nextFocusUp="@+id/btnSaveNext"
+                            android:nextFocusDown="@+id/btnSearch"
                             android:paddingLeft="10dp"
                             android:paddingRight="10dp"
                             android:singleLine="true"
@@ -379,6 +381,10 @@
                             android:layout_width="68dp"
                             android:layout_height="38dp"
                             android:background="@drawable/btn_primary"
+                            android:focusable="true"
+                            android:focusableInTouchMode="true"
+                            android:nextFocusUp="@+id/etSearchKeyword"
+                            android:nextFocusDown="@+id/btnExportCsv"
                             android:text="@string/btn_search"
                             android:textColor="@color/textWhite"
                             android:textSize="14sp" />
@@ -414,6 +420,10 @@
                         android:layout_marginEnd="6dp"
                         android:layout_weight="1"
                         android:background="@drawable/btn_secondary"
+                        android:focusable="true"
+                        android:focusableInTouchMode="true"
+                        android:nextFocusUp="@+id/btnSearch"
+                        android:nextFocusDown="@+id/btnDeleteRecord"
                         android:text="@string/btn_export_csv"
                         android:textColor="@color/colorPrimary"
                         android:textSize="14sp" />
@@ -426,7 +436,9 @@
                         android:layout_weight="1"
                         android:background="@drawable/btn_danger_outline"
                         android:focusable="true"
-                        android:focusableInTouchMode="false"
+                        android:focusableInTouchMode="true"
+                        android:nextFocusUp="@+id/btnExportCsv"
+                        android:nextFocusDown="@+id/btnDeleteRecord"
                         android:text="@string/btn_delete_record"
                         android:textColor="@color/statusDanger"
                         android:textSize="14sp"
