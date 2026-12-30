@@ -79,8 +79,8 @@
 
                         <TextView
                             style="@style/FormLabel"
-                            android:layout_width="72dp"
-                            android:layout_marginEnd="8dp"
+                            android:layout_width="60dp"
+                            android:layout_marginEnd="6dp"
                             android:maxLines="1"
                             android:singleLine="true"
                             android:text="@string/label_seq_no" />
@@ -88,18 +88,22 @@
                         <com.newland.vitals.DpadAwareEditText
                             android:id="@+id/etSeqNo"
                             style="@style/FormInput"
+                            android:layout_width="108dp"
                             android:layout_marginEnd="10dp"
-                            android:layout_weight="1.5"
+                            android:layout_weight="0"
                             android:hint="体检号"
                             android:imeOptions="actionNext"
                             android:inputType="text"
                             android:nextFocusUp="@+id/etSeqNo"
                             android:nextFocusDown="@+id/etGender"
+                            android:paddingLeft="8dp"
+                            android:paddingRight="8dp"
                             android:textSize="20sp" />
 
                         <TextView
                             style="@style/FormLabel"
-                            android:layout_width="40dp"
+                            android:layout_width="38dp"
+                            android:layout_marginEnd="4dp"
                             android:maxLines="1"
                             android:singleLine="true"
                             android:text="@string/label_gender" />
@@ -107,13 +111,17 @@
                         <com.newland.vitals.DpadAwareEditText
                             android:id="@+id/etGender"
                             style="@style/FormInput"
-                            android:layout_weight="0.8"
+                            android:layout_width="0dp"
+                            android:layout_weight="1"
+                            android:gravity="center"
                             android:hint="男/女"
                             android:imeOptions="actionNext"
                             android:inputType="text"
                             android:nextFocusUp="@+id/etSeqNo"
                             android:nextFocusDown="@+id/etName"
-                            android:textSize="20sp" />
+                            android:paddingLeft="4dp"
+                            android:paddingRight="4dp"
+                            android:textSize="17sp" />
                     </LinearLayout>
 
                     <!-- Row 2: 姓名 + 年龄 -->
@@ -126,8 +134,8 @@
 
                         <TextView
                             style="@style/FormLabel"
-                            android:layout_width="72dp"
-                            android:layout_marginEnd="8dp"
+                            android:layout_width="60dp"
+                            android:layout_marginEnd="6dp"
                             android:maxLines="1"
                             android:singleLine="true"
                             android:text="@string/label_name" />
@@ -135,18 +143,22 @@
                         <com.newland.vitals.DpadAwareEditText
                             android:id="@+id/etName"
                             style="@style/FormInput"
+                            android:layout_width="108dp"
                             android:layout_marginEnd="10dp"
-                            android:layout_weight="1.5"
+                            android:layout_weight="0"
                             android:hint="姓名"
                             android:imeOptions="actionNext"
                             android:inputType="textPersonName"
                             android:nextFocusUp="@+id/etGender"
                             android:nextFocusDown="@+id/etAge"
+                            android:paddingLeft="8dp"
+                            android:paddingRight="8dp"
                             android:textSize="20sp" />
 
                         <TextView
                             style="@style/FormLabel"
-                            android:layout_width="40dp"
+                            android:layout_width="38dp"
+                            android:layout_marginEnd="4dp"
                             android:maxLines="1"
                             android:singleLine="true"
                             android:text="@string/label_age" />
@@ -154,13 +166,17 @@
                         <com.newland.vitals.DpadAwareEditText
                             android:id="@+id/etAge"
                             style="@style/FormInput"
-                            android:layout_weight="0.8"
+                            android:layout_width="0dp"
+                            android:layout_weight="1"
+                            android:gravity="center"
                             android:hint="岁"
                             android:imeOptions="actionNext"
                             android:inputType="number"
                             android:nextFocusUp="@+id/etName"
                             android:nextFocusDown="@+id/etSystolic"
-                            android:textSize="20sp" />
+                            android:paddingLeft="4dp"
+                            android:paddingRight="4dp"
+                            android:textSize="17sp" />
                     </LinearLayout>
 
                     <!-- Thin divider directly between patient info and vitals -->
@@ -180,9 +196,9 @@
 
                         <TextView
                             style="@style/FormLabel"
-                            android:layout_width="72dp"
-                            android:layout_marginEnd="8dp"
-                            android:letterSpacing="0.1"
+                            android:layout_width="60dp"
+                            android:layout_marginEnd="6dp"
+                            android:letterSpacing="0.05"
                             android:maxLines="1"
                             android:singleLine="true"
                             android:text="@string/label_systolic" />
@@ -190,18 +206,20 @@
                         <com.newland.vitals.DpadAwareEditText
                             android:id="@+id/etSystolic"
                             style="@style/FormInput"
-                            android:layout_width="116dp"
+                            android:layout_width="108dp"
                             android:layout_weight="0"
                             android:hint="90~139"
                             android:imeOptions="actionNext"
                             android:inputType="number"
                             android:nextFocusUp="@+id/etAge"
-                            android:nextFocusDown="@+id/etDiastolic" />
+                            android:nextFocusDown="@+id/etDiastolic"
+                            android:paddingLeft="8dp"
+                            android:paddingRight="8dp" />
 
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:layout_marginStart="14dp"
+                            android:layout_marginStart="10dp"
                             android:gravity="start|center_vertical"
                             android:maxLines="1"
                             android:singleLine="true"
@@ -220,9 +238,9 @@
 
                         <TextView
                             style="@style/FormLabel"
-                            android:layout_width="72dp"
-                            android:layout_marginEnd="8dp"
-                            android:letterSpacing="0.1"
+                            android:layout_width="60dp"
+                            android:layout_marginEnd="6dp"
+                            android:letterSpacing="0.05"
                             android:maxLines="1"
                             android:singleLine="true"
                             android:text="@string/label_diastolic" />
@@ -230,18 +248,20 @@
                         <com.newland.vitals.DpadAwareEditText
                             android:id="@+id/etDiastolic"
                             style="@style/FormInput"
-                            android:layout_width="116dp"
+                            android:layout_width="108dp"
                             android:layout_weight="0"
                             android:hint="60~89"
                             android:imeOptions="actionNext"
                             android:inputType="number"
                             android:nextFocusUp="@+id/etSystolic"
-                            android:nextFocusDown="@+id/etHeartRate" />
+                            android:nextFocusDown="@+id/etHeartRate"
+                            android:paddingLeft="8dp"
+                            android:paddingRight="8dp" />
 
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:layout_marginStart="14dp"
+                            android:layout_marginStart="10dp"
                             android:gravity="start|center_vertical"
                             android:maxLines="1"
                             android:singleLine="true"
@@ -259,9 +279,9 @@
 
                         <TextView
                             style="@style/FormLabel"
-                            android:layout_width="72dp"
-                            android:layout_marginEnd="8dp"
-                            android:letterSpacing="0.1"
+                            android:layout_width="60dp"
+                            android:layout_marginEnd="6dp"
+                            android:letterSpacing="0.05"
                             android:maxLines="1"
                             android:singleLine="true"
                             android:text="@string/label_heart_rate" />
@@ -269,18 +289,20 @@
                         <com.newland.vitals.DpadAwareEditText
                             android:id="@+id/etHeartRate"
                             style="@style/FormInput"
-                            android:layout_width="116dp"
+                            android:layout_width="108dp"
                             android:layout_weight="0"
                             android:hint="60~100"
                             android:imeOptions="actionNext"
                             android:inputType="number"
                             android:nextFocusUp="@+id/etDiastolic"
-                            android:nextFocusDown="@+id/btnSaveNext" />
+                            android:nextFocusDown="@+id/btnSaveNext"
+                            android:paddingLeft="8dp"
+                            android:paddingRight="8dp" />
 
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:layout_marginStart="14dp"
+                            android:layout_marginStart="10dp"
                             android:gravity="start|center_vertical"
                             android:maxLines="1"
                             android:singleLine="true"
