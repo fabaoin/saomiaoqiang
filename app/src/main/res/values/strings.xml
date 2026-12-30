@@ -1,9 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">扫码体征录入</string>
+    <string name="app_name">体检血压录入</string>
     <string name="title_settings">广播参数设置</string>
-    <string name="label_scan_section">扫码信息</string>
-    <string name="label_seq_no">序号</string>
+    <string name="label_seq_no">体检号</string>
     <string name="label_name">姓名</string>
     <string name="label_gender">性别</string>
     <string name="label_age">年龄</string>
@@ -17,7 +16,7 @@
     <string name="btn_settings">广播设置</string>
     <string name="btn_delete_record">删除本条</string>
     <string name="btn_search">搜索</string>
-    <string name="hint_search">输入序号或姓名搜索</string>
+    <string name="hint_search">输入体检号或姓名搜索</string>
     <string name="btn_save_config">保存设置</string>
     <string name="btn_reset_config">恢复默认</string>
 </resources>

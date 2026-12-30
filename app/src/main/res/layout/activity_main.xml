@@ -2,44 +2,8 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:orientation="vertical"
-    android:background="@color/bgPage">
-
-    <!-- Taller balanced top bar: bold 22sp title + 13sp real-time clock -->
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:minHeight="56dp"
-        android:background="@color/colorPrimary"
-        android:gravity="center_vertical"
-        android:orientation="horizontal"
-        android:paddingLeft="14dp"
-        android:paddingRight="14dp"
-        android:paddingTop="14dp"
-        android:paddingBottom="14dp"
-        android:elevation="3dp">
-
-        <TextView
-            android:id="@+id/tvTitle"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:singleLine="true"
-            android:text="@string/app_name"
-            android:textColor="@color/textWhite"
-            android:textSize="22sp"
-            android:textStyle="bold" />
-
-        <TextView
-            android:id="@+id/tvClock"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:fontFamily="monospace"
-            android:singleLine="true"
-            android:text="--:--:--"
-            android:textColor="@color/textWhite"
-            android:textSize="13sp" />
-    </LinearLayout>
+    android:background="@color/bgPage"
+    android:orientation="vertical">
 
     <com.newland.vitals.NoKeyScrollView
         android:id="@+id/scrollView"
@@ -64,7 +28,7 @@
                 android:paddingRight="10dp"
                 android:paddingBottom="10dp">
 
-                <!-- Main form card: Scan info (3 rows) + Vitals (3 rows) -->
+                <!-- Main form card: Status + 2-row patient info + 3-row vitals -->
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -75,33 +39,25 @@
                     android:paddingRight="10dp"
                     android:paddingBottom="10dp">
 
-                    <!-- Compact card header: label + status/count -->
+                    <!-- Compact status header (no "扫码信息" title) -->
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginBottom="6dp"
+                        android:layout_marginBottom="8dp"
                         android:gravity="center_vertical"
                         android:orientation="horizontal">
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="@string/label_scan_section"
-                            android:textColor="@color/colorPrimary"
-                            android:textSize="13sp"
-                            android:textStyle="bold" />
 
                         <TextView
                             android:id="@+id/tvStatus"
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
-                            android:layout_marginLeft="8dp"
                             android:layout_weight="1"
                             android:ellipsize="end"
                             android:singleLine="true"
-                            android:text="等待扫码"
+                            android:text="等待录入"
                             android:textColor="@color/statusOk"
-                            android:textSize="12sp" />
+                            android:textSize="14sp"
+                            android:textStyle="bold" />
 
                         <TextView
                             android:id="@+id/tvRecordCount"
@@ -109,111 +65,112 @@
                             android:layout_height="wrap_content"
                             android:text="已存 0 条"
                             android:textColor="@color/textSecondary"
-                            android:textSize="12sp"
+                            android:textSize="13sp"
                             android:textStyle="bold" />
                     </LinearLayout>
 
-                    <!-- Row 1: 序号 -->
+                    <!-- Row 1: 体检号 + 性别 -->
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginBottom="6dp"
+                        android:layout_marginBottom="8dp"
                         android:gravity="center_vertical"
                         android:orientation="horizontal">
 
                         <TextView
                             style="@style/FormLabel"
+                            android:layout_width="52dp"
                             android:text="@string/label_seq_no" />
 
                         <com.newland.vitals.DpadAwareEditText
                             android:id="@+id/etSeqNo"
                             style="@style/FormInput"
-                            android:hint="扫码带出或手填"
+                            android:layout_marginEnd="8dp"
+                            android:layout_weight="1.45"
+                            android:hint="体检号"
                             android:imeOptions="actionNext"
                             android:inputType="text"
                             android:nextFocusUp="@+id/etSeqNo"
-                            android:nextFocusDown="@+id/etName" />
-                    </LinearLayout>
-
-                    <!-- Row 2: 姓名 -->
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginBottom="6dp"
-                        android:gravity="center_vertical"
-                        android:orientation="horizontal">
+                            android:nextFocusDown="@+id/etGender"
+                            android:textSize="20sp" />
 
                         <TextView
                             style="@style/FormLabel"
-                            android:text="@string/label_name" />
-
-                        <com.newland.vitals.DpadAwareEditText
-                            android:id="@+id/etName"
-                            style="@style/FormInput"
-                            android:hint="姓名"
-                            android:imeOptions="actionNext"
-                            android:inputType="textPersonName"
-                            android:nextFocusUp="@+id/etSeqNo"
-                            android:nextFocusDown="@+id/etGender" />
-                    </LinearLayout>
-
-                    <!-- Row 3: 性别 + 年龄 side-by-side -->
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginBottom="8dp"
-                        android:gravity="center_vertical"
-                        android:orientation="horizontal">
-
-                        <TextView
-                            style="@style/FormLabel"
+                            android:layout_width="36dp"
                             android:text="@string/label_gender" />
 
                         <com.newland.vitals.DpadAwareEditText
                             android:id="@+id/etGender"
                             style="@style/FormInput"
-                            android:layout_marginEnd="10dp"
+                            android:layout_weight="0.85"
                             android:hint="男/女"
                             android:imeOptions="actionNext"
                             android:inputType="text"
-                            android:nextFocusUp="@+id/etName"
-                            android:nextFocusDown="@+id/etAge" />
-
-                        <TextView
-                            android:layout_width="40dp"
-                            android:layout_height="wrap_content"
-                            android:text="@string/label_age"
-                            android:textColor="@color/textPrimary"
-                            android:textSize="14sp"
-                            android:textStyle="bold" />
-
-                        <com.newland.vitals.DpadAwareEditText
-                            android:id="@+id/etAge"
-                            style="@style/FormInput"
-                            android:hint="岁"
-                            android:imeOptions="actionNext"
-                            android:inputType="number"
-                            android:nextFocusUp="@+id/etGender"
-                            android:nextFocusDown="@+id/etSystolic" />
+                            android:nextFocusUp="@+id/etSeqNo"
+                            android:nextFocusDown="@+id/etName"
+                            android:textSize="20sp" />
                     </LinearLayout>
 
-                    <!-- Thin divider directly between scan info and vitals -->
-                    <View
-                        android:layout_width="match_parent"
-                        android:layout_height="1dp"
-                        android:layout_marginBottom="8dp"
-                        android:background="@color/dividerColor" />
-
-                    <!-- Row 4: 收缩压 -->
+                    <!-- Row 2: 姓名 + 年龄 -->
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginBottom="6dp"
+                        android:layout_marginBottom="10dp"
                         android:gravity="center_vertical"
                         android:orientation="horizontal">
 
                         <TextView
                             style="@style/FormLabel"
+                            android:layout_width="52dp"
+                            android:text="@string/label_name" />
+
+                        <com.newland.vitals.DpadAwareEditText
+                            android:id="@+id/etName"
+                            style="@style/FormInput"
+                            android:layout_marginEnd="8dp"
+                            android:layout_weight="1.45"
+                            android:hint="姓名"
+                            android:imeOptions="actionNext"
+                            android:inputType="textPersonName"
+                            android:nextFocusUp="@+id/etGender"
+                            android:nextFocusDown="@+id/etAge"
+                            android:textSize="20sp" />
+
+                        <TextView
+                            style="@style/FormLabel"
+                            android:layout_width="36dp"
+                            android:text="@string/label_age" />
+
+                        <com.newland.vitals.DpadAwareEditText
+                            android:id="@+id/etAge"
+                            style="@style/FormInput"
+                            android:layout_weight="0.85"
+                            android:hint="岁"
+                            android:imeOptions="actionNext"
+                            android:inputType="number"
+                            android:nextFocusUp="@+id/etName"
+                            android:nextFocusDown="@+id/etSystolic"
+                            android:textSize="20sp" />
+                    </LinearLayout>
+
+                    <!-- Thin divider directly between patient info and vitals -->
+                    <View
+                        android:layout_width="match_parent"
+                        android:layout_height="1dp"
+                        android:layout_marginBottom="10dp"
+                        android:background="@color/dividerColor" />
+
+                    <!-- Row 3: 收缩压 -->
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginBottom="8dp"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+
+                        <TextView
+                            style="@style/FormLabel"
+                            android:layout_width="56dp"
                             android:text="@string/label_systolic" />
 
                         <com.newland.vitals.DpadAwareEditText
@@ -226,24 +183,25 @@
                             android:nextFocusDown="@+id/etDiastolic" />
 
                         <TextView
-                            android:layout_width="46dp"
+                            android:layout_width="48dp"
                             android:layout_height="wrap_content"
                             android:gravity="end"
                             android:text="@string/unit_mmhg"
                             android:textColor="@color/textSecondary"
-                            android:textSize="12sp" />
+                            android:textSize="13sp" />
                     </LinearLayout>
 
-                    <!-- Row 5: 舒张压 -->
+                    <!-- Row 4: 舒张压 -->
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginBottom="6dp"
+                        android:layout_marginBottom="8dp"
                         android:gravity="center_vertical"
                         android:orientation="horizontal">
 
                         <TextView
                             style="@style/FormLabel"
+                            android:layout_width="56dp"
                             android:text="@string/label_diastolic" />
 
                         <com.newland.vitals.DpadAwareEditText
@@ -256,15 +214,15 @@
                             android:nextFocusDown="@+id/etHeartRate" />
 
                         <TextView
-                            android:layout_width="46dp"
+                            android:layout_width="48dp"
                             android:layout_height="wrap_content"
                             android:gravity="end"
                             android:text="@string/unit_mmhg"
                             android:textColor="@color/textSecondary"
-                            android:textSize="12sp" />
+                            android:textSize="13sp" />
                     </LinearLayout>
 
-                    <!-- Row 6: 心率 -->
+                    <!-- Row 5: 心率 -->
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
@@ -273,41 +231,42 @@
 
                         <TextView
                             style="@style/FormLabel"
+                            android:layout_width="56dp"
                             android:text="@string/label_heart_rate" />
 
                         <com.newland.vitals.DpadAwareEditText
                             android:id="@+id/etHeartRate"
                             style="@style/FormInput"
-                            android:hint="50~120"
+                            android:hint="60~100"
                             android:imeOptions="actionNext"
                             android:inputType="number"
                             android:nextFocusUp="@+id/etDiastolic"
                             android:nextFocusDown="@+id/btnSaveNext" />
 
                         <TextView
-                            android:layout_width="46dp"
+                            android:layout_width="48dp"
                             android:layout_height="wrap_content"
                             android:gravity="end"
                             android:text="@string/unit_bpm"
                             android:textColor="@color/textSecondary"
-                            android:textSize="12sp" />
+                            android:textSize="13sp" />
                     </LinearLayout>
                 </LinearLayout>
 
-                <!-- Primary Save button: red highlight when focused via DPAD/Enter -->
+                <!-- Primary Save button: single-tap save + focusable via DPAD with red highlight -->
                 <Button
                     android:id="@+id/btnSaveNext"
                     android:layout_width="match_parent"
-                    android:layout_height="48dp"
+                    android:layout_height="52dp"
                     android:layout_marginTop="12dp"
                     android:background="@drawable/btn_primary"
                     android:focusable="true"
-                    android:focusableInTouchMode="true"
+                    android:focusableInTouchMode="false"
                     android:nextFocusUp="@+id/etHeartRate"
                     android:nextFocusDown="@+id/etSearchKeyword"
                     android:text="@string/btn_save_next"
                     android:textColor="@color/textWhite"
-                    android:textSize="17sp"
+                    android:textSize="20sp"
                     android:textStyle="bold" />
 
                 <!-- Single-line hint right below Save button -->
@@ -348,7 +307,7 @@
                         android:layout_marginBottom="8dp"
                         android:text="历史记录搜索"
                         android:textColor="@color/colorPrimary"
-                        android:textSize="13sp"
+                        android:textSize="14sp"
                         android:textStyle="bold" />
 
                     <LinearLayout
@@ -360,7 +319,7 @@
                         <com.newland.vitals.DpadAwareEditText
                             android:id="@+id/etSearchKeyword"
                             android:layout_width="0dp"
-                            android:layout_height="38dp"
+                            android:layout_height="40dp"
                             android:layout_marginEnd="8dp"
                             android:layout_weight="1"
                             android:background="@drawable/bg_input"
@@ -374,20 +333,20 @@
                             android:singleLine="true"
                             android:textColor="@color/textPrimary"
                             android:textColorHint="@color/textHint"
-                            android:textSize="14sp" />
+                            android:textSize="15sp" />
 
                         <Button
                             android:id="@+id/btnSearch"
-                            android:layout_width="68dp"
-                            android:layout_height="38dp"
+                            android:layout_width="72dp"
+                            android:layout_height="40dp"
                             android:background="@drawable/btn_primary"
                             android:focusable="true"
-                            android:focusableInTouchMode="true"
+                            android:focusableInTouchMode="false"
                             android:nextFocusUp="@+id/etSearchKeyword"
                             android:nextFocusDown="@+id/btnExportCsv"
                             android:text="@string/btn_search"
                             android:textColor="@color/textWhite"
-                            android:textSize="14sp" />
+                            android:textSize="15sp" />
                     </LinearLayout>
 
                     <TextView
@@ -395,7 +354,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="8dp"
-                        android:text="输入序号或姓名后点击搜索"
+                        android:text="输入体检号或姓名后点击搜索"
                         android:textColor="@color/textSecondary"
                         android:textSize="12sp" />
 
@@ -416,32 +375,32 @@
                     <Button
                         android:id="@+id/btnExportCsv"
                         android:layout_width="0dp"
-                        android:layout_height="40dp"
+                        android:layout_height="44dp"
                         android:layout_marginEnd="6dp"
                         android:layout_weight="1"
                         android:background="@drawable/btn_secondary"
                         android:focusable="true"
-                        android:focusableInTouchMode="true"
+                        android:focusableInTouchMode="false"
                         android:nextFocusUp="@+id/btnSearch"
                         android:nextFocusDown="@+id/btnDeleteRecord"
                         android:text="@string/btn_export_csv"
                         android:textColor="@color/colorPrimary"
-                        android:textSize="14sp" />
+                        android:textSize="15sp" />
 
                     <Button
                         android:id="@+id/btnDeleteRecord"
                         android:layout_width="0dp"
-                        android:layout_height="40dp"
+                        android:layout_height="44dp"
                         android:layout_marginStart="6dp"
                         android:layout_weight="1"
                         android:background="@drawable/btn_danger_outline"
                         android:focusable="true"
-                        android:focusableInTouchMode="true"
+                        android:focusableInTouchMode="false"
                         android:nextFocusUp="@+id/btnExportCsv"
                         android:nextFocusDown="@+id/btnDeleteRecord"
                         android:text="@string/btn_delete_record"
                         android:textColor="@color/statusDanger"
-                        android:textSize="14sp"
+                        android:textSize="15sp"
                         android:textStyle="bold" />
                 </LinearLayout>
 
