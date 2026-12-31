@@ -461,13 +461,18 @@ public class MainActivity extends AppCompatActivity {
         bindEnterJump(etDiastolic, etHeartRate);
         bindEnterJump(etHeartRate, btnSaveNext);
 
-        // Pressing Enter / DPAD Center while Save button is focused triggers save directly
+        // Save ONLY on manual physical ENTER / NUMPAD_ENTER (swallow ACTION_UP too to avoid double-fire).
+        // Completely isolate yellow scan button (DPAD_CENTER, F1-F12, CAMERA, vendor keys >=200) from Save.
         btnSaveNext.setOnKeyListener((v, keyCode, event) -> {
-            if (event.getAction() == KeyEvent.ACTION_DOWN
-                    && (keyCode == KeyEvent.KEYCODE_ENTER
-                    || keyCode == KeyEvent.KEYCODE_NUMPAD_ENTER
-                    || keyCode == KeyEvent.KEYCODE_DPAD_CENTER)) {
-                saveAndNext();
+            if (isScanTriggerKey(keyCode)) {
+                return true;
+            }
+            if (keyCode == KeyEvent.KEYCODE_ENTER || keyCode == KeyEvent.KEYCODE_NUMPAD_ENTER) {
+                if (event.getAction() == KeyEvent.ACTION_DOWN) {
+                    if (SystemClock.uptimeMillis() - lastScanTimeMs >= 300L) {
+                        saveAndNext();
+                    }
+                }
                 return true;
             }
             return false;
@@ -1105,6 +1110,15 @@ public class MainActivity extends AppCompatActivity {
         }
         Object obj = extras.get(key);
         return obj == null ? "" : String.valueOf(obj);
+    }
+
+    private boolean isScanTriggerKey(int keyCode) {
+        return keyCode == KeyEvent.KEYCODE_DPAD_CENTER
+                || keyCode == KeyEvent.KEYCODE_SPACE
+                || keyCode == KeyEvent.KEYCODE_CAMERA
+                || keyCode == KeyEvent.KEYCODE_FOCUS
+                || (keyCode >= KeyEvent.KEYCODE_F1 && keyCode <= KeyEvent.KEYCODE_F12)
+                || keyCode >= 200;
     }
 
     private boolean isEnterKey(KeyEvent event) {
