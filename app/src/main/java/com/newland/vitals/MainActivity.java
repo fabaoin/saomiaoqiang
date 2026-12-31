@@ -76,6 +76,7 @@ public class MainActivity extends AppCompatActivity {
     private String lastBarcodeType = "";
     private String lastBarcodeTypeName = "";
     private long lastScanTimeMs = 0L;
+    private long lastScanKeyDownMs = 0L;
     private long lastEnterJumpMs = 0L;
 
     // History navigation state (-1 = new record / draft mode)
@@ -134,6 +135,9 @@ public class MainActivity extends AppCompatActivity {
             String typeVal = readExtraAsString(intent, typeKey);
             String typeNameVal = readExtraAsString(intent, typeNameKey);
 
+            // Record scan timestamp immediately BEFORE checking hasAnyPatientData()/showing dialog,
+            // so any trailing Enter/CR suffix or synthesized click can NEVER trigger Save.
+            lastScanTimeMs = SystemClock.uptimeMillis();
             handleScannedBarcode(finalBarcode, typeVal, typeNameVal);
         }
     };
@@ -213,6 +217,14 @@ public class MainActivity extends AppCompatActivity {
         // Always let physical digits, numpad digits, and backspace pass straight through
         if (DpadAwareEditText.isDigitOrBackspace(keyCode)) {
             return super.dispatchKeyEvent(event);
+        }
+
+        // Track yellow scan button press time whenever it is dispatched
+        if (isScanTriggerKey(keyCode)) {
+            lastScanKeyDownMs = SystemClock.uptimeMillis();
+            if (getCurrentFocus() == btnSaveNext) {
+                return true;
+            }
         }
 
         // Physical UP/DOWN switch focus; LEFT/RIGHT switch history records unconditionally.
@@ -462,14 +474,16 @@ public class MainActivity extends AppCompatActivity {
         bindEnterJump(etHeartRate, btnSaveNext);
 
         // Save ONLY on manual physical ENTER / NUMPAD_ENTER (swallow ACTION_UP too to avoid double-fire).
-        // Completely isolate yellow scan button (DPAD_CENTER, F1-F12, CAMERA, vendor keys >=200) from Save.
+        // Completely isolate yellow scan button (DPAD_CENTER, F1-F12, CAMERA, vendor keys >=188) from Save.
         btnSaveNext.setOnKeyListener((v, keyCode, event) -> {
             if (isScanTriggerKey(keyCode)) {
+                lastScanKeyDownMs = SystemClock.uptimeMillis();
                 return true;
             }
             if (keyCode == KeyEvent.KEYCODE_ENTER || keyCode == KeyEvent.KEYCODE_NUMPAD_ENTER) {
                 if (event.getAction() == KeyEvent.ACTION_DOWN) {
-                    if (SystemClock.uptimeMillis() - lastScanTimeMs >= 300L) {
+                    long now = SystemClock.uptimeMillis();
+                    if (now - lastScanTimeMs >= 800L && now - lastScanKeyDownMs >= 1500L) {
                         saveAndNext();
                     }
                 }
@@ -490,7 +504,13 @@ public class MainActivity extends AppCompatActivity {
             return false;
         });
 
-        btnSaveNext.setOnClickListener(v -> saveAndNext());
+        btnSaveNext.setOnClickListener(v -> {
+            long now = SystemClock.uptimeMillis();
+            if (now - lastScanTimeMs < 800L || now - lastScanKeyDownMs < 1500L) {
+                return;
+            }
+            saveAndNext();
+        });
         btnSearch.setOnClickListener(v -> {
             performSearch();
             hideKeyboard(etSearchKeyword);
@@ -1125,8 +1145,9 @@ public class MainActivity extends AppCompatActivity {
                 || keyCode == KeyEvent.KEYCODE_SPACE
                 || keyCode == KeyEvent.KEYCODE_CAMERA
                 || keyCode == KeyEvent.KEYCODE_FOCUS
+                || (keyCode >= KeyEvent.KEYCODE_BUTTON_A && keyCode <= KeyEvent.KEYCODE_BUTTON_MODE)
                 || (keyCode >= KeyEvent.KEYCODE_F1 && keyCode <= KeyEvent.KEYCODE_F12)
-                || keyCode >= 200;
+                || keyCode >= 188;
     }
 
     private boolean isEnterKey(KeyEvent event) {
