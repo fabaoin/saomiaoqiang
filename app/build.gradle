@@ -10,8 +10,8 @@ android {
         applicationId "com.newland.vitals"
         minSdk 26
         targetSdk 27
-        versionCode 23
-        versionName "1.4.1"
+        versionCode 24
+        versionName "1.4.2"
     }
 
     buildTypes {

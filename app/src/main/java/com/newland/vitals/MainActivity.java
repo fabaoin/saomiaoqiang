@@ -304,6 +304,14 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void navigateHistory(int delta) {
+        if (editingRecordId > 0 && hasUnsavedChanges()) {
+            confirmSaveHistoryBefore(() -> performNavigateHistory(delta));
+            return;
+        }
+        performNavigateHistory(delta);
+    }
+
+    private void performNavigateHistory(int delta) {
         historyList = dbHelper.getAllRecords();
         if (historyList.isEmpty()) {
             Toast.makeText(this, "暂无历史记录", Toast.LENGTH_SHORT).show();
@@ -657,8 +665,13 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void handleScannedBarcode(String barcode, String typeVal, String typeNameVal) {
+        // When viewing a modified history record, ask whether to save edits before starting a new scan.
+        if (editingRecordId > 0 && hasUnsavedChanges()) {
+            confirmSaveHistoryBefore(() -> applyScannedBarcode(barcode, typeVal, typeNameVal));
+            return;
+        }
         // Only prompt to clear when in new-entry mode with unsaved input;
-        // when browsing a saved history record (editingRecordId > 0), start a new scan directly.
+        // when browsing an unmodified saved history record, start a new scan directly.
         if (editingRecordId <= 0 && hasAnyPatientData()) {
             String curSeq = getTrimmed(etSeqNo);
             String curName = getTrimmed(etName);
@@ -891,6 +904,14 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void loadRecordIntoForm(VitalRecord record) {
+        if (editingRecordId > 0 && editingRecordId != record.id && hasUnsavedChanges()) {
+            confirmSaveHistoryBefore(() -> performLoadRecordIntoForm(record));
+            return;
+        }
+        performLoadRecordIntoForm(record);
+    }
+
+    private void performLoadRecordIntoForm(VitalRecord record) {
         if (historyIndex == -1) {
             saveDraftFromForm();
         }
@@ -904,6 +925,57 @@ public class MainActivity extends AppCompatActivity {
         }
         scrollView.smoothScrollTo(0, 0);
         applyHistoryRecordToForm(record, historyIndex);
+    }
+
+    private void confirmSaveHistoryBefore(Runnable proceed) {
+        String seqNo = getTrimmed(etSeqNo);
+        String name = getTrimmed(etName);
+        String detail = "体检号：" + nonEmpty(seqNo, "-") + "  姓名：" + nonEmpty(name, "-");
+
+        AlertDialog dialog = new AlertDialog.Builder(this)
+                .setTitle("提示")
+                .setMessage("当前历史记录已修改，是否保存？\n" + detail)
+                .setNegativeButton("否", (d, which) -> proceed.run())
+                .setPositiveButton("是", (d, which) -> {
+                    if (saveCurrentHistoryRecordOnly()) {
+                        proceed.run();
+                    }
+                })
+                .show();
+        styleDialogButtonsDefaultPositive(dialog);
+    }
+
+    private boolean saveCurrentHistoryRecordOnly() {
+        if (!validateRequiredField(etSeqNo, "请填写体检号")
+                || !validateRequiredField(etGender, "请填写性别")
+                || !validateRequiredField(etName, "请填写姓名")
+                || !validateRequiredField(etAge, "请填写年龄")
+                || !validateRequiredField(etSystolic, "请填写收缩压")
+                || !validateRequiredField(etDiastolic, "请填写舒张压")
+                || !validateRequiredField(etHeartRate, "请填写心率")) {
+            return false;
+        }
+
+        String now = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.CHINA).format(new Date());
+        VitalRecord record = readCurrentFormRecord(now);
+        record.id = editingRecordId;
+
+        if (dbHelper.updateRecord(record) <= 0) {
+            Toast.makeText(this, "写入本地数据库失败", Toast.LENGTH_SHORT).show();
+            return false;
+        }
+
+        try {
+            CsvExporter.exportAllFromDb(this, dbHelper);
+        } catch (IOException ignored) {
+            // DB already updated; next export will regenerate CSV
+        }
+
+        loadedHistorySnapshot = copyRecord(record);
+        historyList = dbHelper.getAllRecords();
+        refreshRecordCount();
+        showBigToast("已更新记录");
+        return true;
     }
 
     private void confirmDeleteCurrentRecord() {
