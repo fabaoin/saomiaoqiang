@@ -18,6 +18,7 @@ import android.view.Gravity;
 import android.view.KeyEvent;
 import android.view.LayoutInflater;
 import android.view.View;
+import android.view.ViewGroup;
 import android.view.inputmethod.EditorInfo;
 import android.view.inputmethod.InputMethodManager;
 import android.widget.Button;
@@ -150,11 +151,16 @@ public class MainActivity extends AppCompatActivity {
         refreshRecordCount();
 
         // Stretch firstScreenContainer to fill the visible ScrollView height
-        // so the search/export/delete section stays completely below the fold.
+        // so Save + hint stay pinned at the bottom and vital rows expand proportionally.
         scrollView.post(() -> {
             int height = scrollView.getHeight();
             if (height > 0 && firstScreenContainer != null) {
                 firstScreenContainer.setMinimumHeight(height);
+                ViewGroup.LayoutParams lp = firstScreenContainer.getLayoutParams();
+                if (lp != null) {
+                    lp.height = height;
+                    firstScreenContainer.setLayoutParams(lp);
+                }
             }
         });
     }
@@ -259,8 +265,7 @@ public class MainActivity extends AppCompatActivity {
 
         View target = focusOrder[targetIndex];
         if (target instanceof Button) {
-            hideKeyboard(current);
-            target.requestFocus();
+            focusButtonFromDpad(current, target);
         } else if (target instanceof EditText) {
             focusViewAtEnd((EditText) target);
         } else {
@@ -423,6 +428,26 @@ public class MainActivity extends AppCompatActivity {
         etDiastolic.setOnDpadKeyListener(dpadListener);
         etHeartRate.setOnDpadKeyListener(dpadListener);
         etSearchKeyword.setOnDpadKeyListener(dpadListener);
+
+        // Keep single-tap touch mode (focusableInTouchMode=false) whenever buttons are unfocused,
+        // while allowing focusButtonFromDpad() to visibly highlight them via physical keys.
+        View.OnFocusChangeListener resetTouchModeOnBlur = (v, hasFocus) -> {
+            if (!hasFocus && v.isFocusableInTouchMode()) {
+                v.setFocusableInTouchMode(false);
+            }
+        };
+        btnSaveNext.setOnFocusChangeListener(resetTouchModeOnBlur);
+        btnSearch.setOnFocusChangeListener(resetTouchModeOnBlur);
+        btnExportCsv.setOnFocusChangeListener(resetTouchModeOnBlur);
+        btnDeleteRecord.setOnFocusChangeListener(resetTouchModeOnBlur);
+    }
+
+    private void focusButtonFromDpad(View current, View button) {
+        hideKeyboard(current);
+        if (button.isInTouchMode()) {
+            button.setFocusableInTouchMode(true);
+        }
+        button.requestFocus();
     }
 
     private void bindEvents() {
@@ -531,10 +556,11 @@ public class MainActivity extends AppCompatActivity {
             return true;
         }
         lastEnterJumpMs = now;
-        if (to == btnSaveNext) {
-            hideKeyboard(from);
+        if (to instanceof Button) {
+            focusButtonFromDpad(from, to);
+        } else {
+            to.requestFocus();
         }
-        to.requestFocus();
         return true;
     }
 

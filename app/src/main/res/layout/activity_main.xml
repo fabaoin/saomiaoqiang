@@ -28,10 +28,11 @@
                 android:paddingRight="10dp"
                 android:paddingBottom="10dp">
 
-                <!-- Main form card: Status + 2-row patient info + 3-row vitals -->
+                <!-- Main form card: expands to fill first screen so Save + hint sit at the bottom -->
                 <LinearLayout
                     android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
+                    android:layout_height="0dp"
+                    android:layout_weight="1"
                     android:background="@drawable/bg_card"
                     android:orientation="vertical"
                     android:paddingLeft="10dp"
@@ -194,117 +195,142 @@
                         android:layout_marginBottom="10dp"
                         android:background="@color/dividerColor" />
 
-                    <!-- Row 3: 收缩压 -->
+                    <!-- Row 3: 收缩压 (proportionally enlarged to use vertical space) -->
                     <LinearLayout
                         android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginBottom="8dp"
+                        android:layout_height="0dp"
+                        android:layout_weight="1"
                         android:gravity="center_vertical"
                         android:orientation="horizontal">
 
                         <TextView
                             style="@style/FormLabel"
-                            android:layout_width="62dp"
-                            android:layout_marginEnd="4dp"
+                            android:layout_width="wrap_content"
+                            android:minWidth="74dp"
+                            android:layout_marginEnd="10dp"
                             android:maxLines="1"
                             android:singleLine="true"
-                            android:text="@string/label_systolic" />
+                            android:text="@string/label_systolic"
+                            android:textSize="22sp" />
 
                         <com.newland.vitals.DpadAwareEditText
                             android:id="@+id/etSystolic"
                             style="@style/FormInput"
-                            android:layout_marginEnd="8dp"
+                            android:layout_width="0dp"
+                            android:layout_height="56dp"
                             android:layout_weight="1"
                             android:hint="90~139"
                             android:imeOptions="actionNext"
                             android:inputType="number"
                             android:nextFocusUp="@+id/etAge"
-                            android:nextFocusDown="@+id/etDiastolic" />
+                            android:nextFocusDown="@+id/etDiastolic"
+                            android:paddingLeft="12dp"
+                            android:paddingRight="12dp"
+                            android:textSize="28sp" />
 
                         <TextView
-                            android:layout_width="110dp"
+                            android:layout_width="wrap_content"
+                            android:minWidth="54dp"
                             android:layout_height="wrap_content"
+                            android:layout_marginStart="10dp"
                             android:gravity="start|center_vertical"
                             android:maxLines="1"
                             android:singleLine="true"
                             android:text="@string/unit_mmhg"
                             android:textColor="@color/textSecondary"
-                            android:textSize="14sp" />
+                            android:textSize="17sp" />
                     </LinearLayout>
 
-                    <!-- Row 4: 舒张压 -->
+                    <!-- Row 4: 舒张压 (proportionally enlarged) -->
                     <LinearLayout
                         android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginBottom="8dp"
+                        android:layout_height="0dp"
+                        android:layout_weight="1"
                         android:gravity="center_vertical"
                         android:orientation="horizontal">
 
                         <TextView
                             style="@style/FormLabel"
-                            android:layout_width="62dp"
-                            android:layout_marginEnd="4dp"
+                            android:layout_width="wrap_content"
+                            android:minWidth="74dp"
+                            android:layout_marginEnd="10dp"
                             android:maxLines="1"
                             android:singleLine="true"
-                            android:text="@string/label_diastolic" />
+                            android:text="@string/label_diastolic"
+                            android:textSize="22sp" />
 
                         <com.newland.vitals.DpadAwareEditText
                             android:id="@+id/etDiastolic"
                             style="@style/FormInput"
-                            android:layout_marginEnd="8dp"
+                            android:layout_width="0dp"
+                            android:layout_height="56dp"
                             android:layout_weight="1"
                             android:hint="60~89"
                             android:imeOptions="actionNext"
                             android:inputType="number"
                             android:nextFocusUp="@+id/etSystolic"
-                            android:nextFocusDown="@+id/etHeartRate" />
+                            android:nextFocusDown="@+id/etHeartRate"
+                            android:paddingLeft="12dp"
+                            android:paddingRight="12dp"
+                            android:textSize="28sp" />
 
                         <TextView
-                            android:layout_width="110dp"
+                            android:layout_width="wrap_content"
+                            android:minWidth="54dp"
                             android:layout_height="wrap_content"
+                            android:layout_marginStart="10dp"
                             android:gravity="start|center_vertical"
                             android:maxLines="1"
                             android:singleLine="true"
                             android:text="@string/unit_mmhg"
                             android:textColor="@color/textSecondary"
-                            android:textSize="14sp" />
+                            android:textSize="17sp" />
                     </LinearLayout>
 
-                    <!-- Row 5: 心率 -->
+                    <!-- Row 5: 心率 (proportionally enlarged) -->
                     <LinearLayout
                         android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
+                        android:layout_height="0dp"
+                        android:layout_weight="1"
                         android:gravity="center_vertical"
                         android:orientation="horizontal">
 
                         <TextView
                             style="@style/FormLabel"
-                            android:layout_width="62dp"
-                            android:layout_marginEnd="4dp"
+                            android:layout_width="wrap_content"
+                            android:minWidth="74dp"
+                            android:layout_marginEnd="10dp"
                             android:maxLines="1"
                             android:singleLine="true"
-                            android:text="@string/label_heart_rate" />
+                            android:text="@string/label_heart_rate"
+                            android:textSize="22sp" />
 
                         <com.newland.vitals.DpadAwareEditText
                             android:id="@+id/etHeartRate"
                             style="@style/FormInput"
-                            android:layout_marginEnd="8dp"
+                            android:layout_width="0dp"
+                            android:layout_height="56dp"
                             android:layout_weight="1"
                             android:hint="60~100"
                             android:imeOptions="actionNext"
                             android:inputType="number"
                             android:nextFocusUp="@+id/etDiastolic"
-                            android:nextFocusDown="@+id/btnSaveNext" />
+                            android:nextFocusDown="@+id/btnSaveNext"
+                            android:paddingLeft="12dp"
+                            android:paddingRight="12dp"
+                            android:textSize="28sp" />
 
                         <TextView
-                            android:layout_width="110dp"
+                            android:layout_width="wrap_content"
+                            android:minWidth="54dp"
                             android:layout_height="wrap_content"
+                            android:layout_marginStart="10dp"
                             android:gravity="start|center_vertical"
                             android:maxLines="1"
                             android:singleLine="true"
                             android:text="@string/unit_bpm"
                             android:textColor="@color/textSecondary"
-                            android:textSize="14sp" />
+                            android:textSize="17sp" />
                     </LinearLayout>
                 </LinearLayout>
 
