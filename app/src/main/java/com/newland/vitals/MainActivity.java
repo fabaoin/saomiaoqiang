@@ -657,7 +657,9 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void handleScannedBarcode(String barcode, String typeVal, String typeNameVal) {
-        if (hasAnyPatientData()) {
+        // Only prompt to clear when in new-entry mode with unsaved input;
+        // when browsing a saved history record (editingRecordId > 0), start a new scan directly.
+        if (editingRecordId <= 0 && hasAnyPatientData()) {
             String curSeq = getTrimmed(etSeqNo);
             String curName = getTrimmed(etName);
             String detail = "体检号：" + nonEmpty(curSeq, "-") + "  姓名：" + nonEmpty(curName, "-");
