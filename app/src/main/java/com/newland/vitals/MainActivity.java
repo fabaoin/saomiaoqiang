@@ -915,7 +915,7 @@ public class MainActivity extends AppCompatActivity {
             negativeBtn.setTextColor(ContextCompat.getColor(this, R.color.colorPrimary));
             negativeBtn.setPadding(padH, padV, padH, padV);
             negativeBtn.setFocusable(true);
-            negativeBtn.setFocusableInTouchMode(true);
+            negativeBtn.setFocusableInTouchMode(false);
             LinearLayout.LayoutParams negLp = (LinearLayout.LayoutParams) negativeBtn.getLayoutParams();
             if (negLp != null) {
                 negLp.setMarginEnd(gap);
@@ -928,8 +928,16 @@ public class MainActivity extends AppCompatActivity {
             positiveBtn.setTextColor(ContextCompat.getColor(this, R.color.textWhite));
             positiveBtn.setPadding(padH, padV, padH, padV);
             positiveBtn.setFocusable(true);
-            positiveBtn.setFocusableInTouchMode(true);
-            positiveBtn.post(positiveBtn::requestFocus);
+            positiveBtn.setFocusableInTouchMode(false);
+            positiveBtn.post(() -> {
+                positiveBtn.setFocusableInTouchMode(true);
+                positiveBtn.requestFocus();
+            });
+            positiveBtn.setOnFocusChangeListener((v, hasFocus) -> {
+                if (!hasFocus && v.isFocusableInTouchMode()) {
+                    v.setFocusableInTouchMode(false);
+                }
+            });
         }
     }
 
