@@ -1,14 +1,12 @@
 package com.newland.vitals;
 
 import android.Manifest;
-import android.content.ActivityNotFoundException;
 import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
 import android.content.pm.PackageManager;
 import android.graphics.Rect;
-import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.SystemClock;
@@ -34,9 +32,7 @@ import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.app.ActivityCompat;
 import androidx.core.content.ContextCompat;
-import androidx.core.content.FileProvider;
 
-import java.io.File;
 import java.io.IOException;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
@@ -756,12 +752,16 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void showBigToast(String message) {
+        showBigToast(message, Toast.LENGTH_SHORT);
+    }
+
+    private void showBigToast(String message, int duration) {
         View view = LayoutInflater.from(this).inflate(R.layout.toast_big, null);
         TextView tv = view.findViewById(R.id.tvBigToastText);
         tv.setText(message);
 
         Toast toast = new Toast(getApplicationContext());
-        toast.setDuration(Toast.LENGTH_SHORT);
+        toast.setDuration(duration);
         toast.setGravity(Gravity.CENTER, 0, 0);
         toast.setView(view);
         toast.show();
@@ -985,32 +985,7 @@ public class MainActivity extends AppCompatActivity {
             return;
         }
 
-        showBigToast("已导出共 " + count + " 条\n" + savedPath);
-
-        // Best-effort share via FileProvider with */* MIME; never crash or show error if no app exists
-        try {
-            File csvFile = CsvExporter.exportAllFromDb(this, dbHelper);
-            Uri uri = FileProvider.getUriForFile(
-                    this,
-                    getPackageName() + ".fileprovider",
-                    csvFile
-            );
-
-            Intent shareIntent = new Intent(Intent.ACTION_SEND);
-            shareIntent.setType("*/*");
-            shareIntent.putExtra(Intent.EXTRA_STREAM, uri);
-            shareIntent.putExtra(Intent.EXTRA_SUBJECT, "体检血压录入数据导出");
-            shareIntent.putExtra(Intent.EXTRA_TEXT, "共 " + count + " 条记录：" + savedPath);
-            shareIntent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
-
-            if (shareIntent.resolveActivity(getPackageManager()) != null) {
-                startActivity(Intent.createChooser(shareIntent, "分享 CSV"));
-            }
-        } catch (ActivityNotFoundException | IOException ignored) {
-            // Public Downloads copy already succeeded; silently skip sharing on stripped ROMs
-        } catch (Exception ignored) {
-            // Never fail export after Downloads copy succeeded
-        }
+        showBigToast("导出成功（共 " + count + " 条）\n" + savedPath, Toast.LENGTH_LONG);
     }
 
     private VitalRecord readCurrentFormRecord(String timestamp) {
